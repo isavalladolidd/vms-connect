@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import { services, brand } from '../data/content'
 import {
   ServiceIcon,
@@ -10,34 +11,41 @@ import {
 } from './Icons'
 
 export default function Services({ detailed = false }) {
+  const [activeId, setActiveId] = useState(services[0].id)
   const shouldReduceMotion = useReducedMotion()
 
   return (
-    <section id="servicios" className="section services-section">
+    <section id="servicios" className="section services-editorial">
       <div className="container">
-        <div className="section-header-split">
-          <div>
-            <p className="mono-label">01 // ARQUITECTURA DE SERVICIOS Y TARIFAS</p>
-            <h2 className="section__title">
-              Ingeniería de redes, software y datos con precios transparentes
-            </h2>
+        <div className="editorial-section-head">
+          <div className="editorial-section-head__meta">
+            <span className="section-num">01</span>
+            <span className="mono-label">ARQUITECTURA DE SERVICIOS // PRECIOS DE REFERENCIA MXN</span>
           </div>
-          <div className="section-header-split__right">
-            <p className="section__lead">
-              Diseñamos, instalamos y operamos infraestructura crítica para empresas e
-              instituciones. Consulta nuestros alcances base o solicita un levantamiento
-              técnico a medida.
-            </p>
-            {!detailed && (
-              <Link to="/servicios" className="text-link">
-                Ver matriz completa de planes y desglose técnico <IconArrowUpRight />
-              </Link>
-            )}
+          <div className="editorial-section-head__main">
+            <h2 className="section__title">
+              Infraestructura crítica, software y ciencia de datos{' '}
+              <span className="serif-italic">cotizados con claridad.</span>
+            </h2>
+            <div className="editorial-section-head__aside">
+              <p className="section__lead">
+                Cada proyecto se documenta y entrega bajo estándares de ingeniería.
+                Explora los alcances incluidos en cada división o solicita un levantamiento en sitio.
+              </p>
+              {!detailed && (
+                <Link to="/servicios" className="editorial-link">
+                  <span>Abrir catálogo de modalidades y tarifas</span>
+                  <IconArrowUpRight />
+                </Link>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="services-matrix">
+        {/* Architectural Ledger Accordion / Showcase */}
+        <div className="ledger-table">
           {services.map((s, idx) => {
+            const isExpanded = detailed || activeId === s.id
             const waText = encodeURIComponent(
               `Hola ${brand.name}, me interesa cotizar el servicio "${s.title}" (${s.priceLabel}).`
             )
@@ -51,86 +59,121 @@ export default function Services({ detailed = false }) {
             return (
               <motion.article
                 key={s.id}
-                className="service-spec-card"
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+                className={`ledger-row ${isExpanded ? 'ledger-row--expanded' : ''}`}
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.35, delay: idx * 0.06 }}
+                transition={{ duration: 0.35, delay: idx * 0.05 }}
               >
-                <div className="service-spec-card__top">
-                  <div className="service-spec-card__meta">
-                    <span className="mono-code">{s.code}</span>
-                    <span className="tag">{s.badge}</span>
-                  </div>
-
-                  <div className="service-spec-card__title-row">
-                    <span className="service-icon-box" aria-hidden="true">
+                <div
+                  className="ledger-row__bar"
+                  onClick={() => !detailed && setActiveId(s.id)}
+                  role={!detailed ? 'button' : undefined}
+                  tabIndex={!detailed ? 0 : undefined}
+                  aria-expanded={isExpanded}
+                  onKeyDown={(e) => {
+                    if (!detailed && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault()
+                      setActiveId(s.id)
+                    }
+                  }}
+                >
+                  <div className="ledger-row__index">
+                    <span className="mono-code">0{idx + 1}</span>
+                    <span className="ledger-row__icon">
                       <ServiceIcon name={s.iconName} />
                     </span>
-                    <div>
-                      <h3 className="service-spec-card__title">{s.title}</h3>
-                      <p className="service-spec-card__summary">{s.text}</p>
+                  </div>
+
+                  <div className="ledger-row__heading">
+                    <span className="ledger-row__badge">{s.badge}</span>
+                    <h3 className="ledger-row__title">{s.title}</h3>
+                  </div>
+
+                  <div className="ledger-row__price-col">
+                    <span className="mono-label">TARIFA BASE</span>
+                    <strong className="ledger-row__price">{s.priceLabel}</strong>
+                  </div>
+
+                  {!detailed && (
+                    <div className="ledger-row__toggle" aria-hidden="true">
+                      <span>{isExpanded ? 'ACTIVO' : 'VER ESPECIFICACIÓN +'}</span>
                     </div>
-                  </div>
+                  )}
                 </div>
 
-                <div className="service-spec-card__pricing">
-                  <div className="price-callout">
-                    <span className="mono-label">INVERSIÓN ESTIMADA</span>
-                    <strong className="price-callout__amount">{s.priceLabel}</strong>
-                    <span className="price-callout__note">{s.priceNote}</span>
-                  </div>
-                </div>
-
-                <div className="service-spec-card__includes">
-                  <p className="mono-label">QUÉ INCLUYE EL ALCANCE:</p>
-                  <ul className="spec-checklist">
-                    {s.includes.map((item) => (
-                      <li key={item}>
-                        <span className="spec-checklist__icon" aria-hidden="true">
-                          <IconCheck />
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {detailed && s.tiers && (
-                  <div className="service-spec-card__tiers">
-                    <p className="mono-label">MODALIDADES DE CONTRATACIÓN:</p>
-                    <div className="tier-list">
-                      {s.tiers.map((tier) => (
-                        <div key={tier.name} className="tier-item">
-                          <div className="tier-item__head">
-                            <strong>{tier.name}</strong>
-                            <span className="mono-price">{tier.price}</span>
+                <AnimatePresence initial={false}>
+                  {isExpanded && (
+                    <motion.div
+                      className="ledger-row__drawer"
+                      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <div className="ledger-drawer__grid">
+                        <div className="ledger-drawer__col-desc">
+                          <p className="ledger-drawer__summary">{s.text}</p>
+                          <div className="ledger-price-box">
+                            <span className="mono-label">INVERSIÓN DE REFERENCIA</span>
+                            <strong className="ledger-price-box__val">{s.priceLabel}</strong>
+                            <small className="ledger-price-box__note">{s.priceNote}</small>
                           </div>
-                          <p>{tier.desc}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
 
-                <div className="service-spec-card__actions">
-                  <a
-                    href={`https://wa.me/${brand.phone}?text=${waText}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--primary"
-                  >
-                    <IconWhatsApp />
-                    <span>Cotizar por WhatsApp</span>
-                  </a>
-                  <a
-                    href={`mailto:${brand.email}?subject=${mailSubject}&body=${mailBody}`}
-                    className="btn btn--outline"
-                  >
-                    <IconMail />
-                    <span>Solicitar por Correo</span>
-                  </a>
-                </div>
+                          <div className="ledger-drawer__ctas">
+                            <a
+                              href={`https://wa.me/${brand.phone}?text=${waText}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn btn--primary"
+                            >
+                              <IconWhatsApp />
+                              <span>Cotizar por WhatsApp</span>
+                            </a>
+                            <a
+                              href={`mailto:${brand.email}?subject=${mailSubject}&body=${mailBody}`}
+                              className="btn btn--outline"
+                            >
+                              <IconMail />
+                              <span>Solicitar por Correo</span>
+                            </a>
+                          </div>
+                        </div>
+
+                        <div className="ledger-drawer__col-specs">
+                          <p className="mono-label">ALCANCE TÉCNICO INCLUIDO:</p>
+                          <ul className="spec-checklist">
+                            {s.includes.map((item) => (
+                              <li key={item}>
+                                <span className="spec-checklist__icon" aria-hidden="true">
+                                  <IconCheck />
+                                </span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          {s.tiers && (
+                            <div className="ledger-tiers">
+                              <p className="mono-label">ESCALAS Y MODALIDADES DE CONTRATACIÓN:</p>
+                              <div className="tier-grid">
+                                {s.tiers.map((tier) => (
+                                  <div key={tier.name} className="tier-card">
+                                    <div className="tier-card__top">
+                                      <strong>{tier.name}</strong>
+                                      <span className="mono-price">{tier.price}</span>
+                                    </div>
+                                    <p>{tier.desc}</p>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.article>
             )
           })}
