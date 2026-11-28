@@ -1,22 +1,23 @@
 :root {
-  /* Crisp White Swiss Industrial & High-Precision Engineering Palette */
+  /* Crisp White Swiss Industrial & Official VMS Brand Palette */
   --bg: #ffffff;
   --surface: #ffffff;
-  --alt: #f5f5f3;
+  --alt: #f6f7f4;
   --dark-bg: #ffffff;
   --dark-surface: #fafafa;
-  --dark-border: #18181b;
+  --dark-border: #111111;
   --text: #0a0a0c;
-  --muted: #52525b;
+  --muted: #3f3f46;
   --border: #d4d4d8;
   --border-strong: #0a0a0c;
 
-  /* High-Vis Engineering Orange + Signal Emerald on Pure White */
-  --accent: #ff4d00;
-  --accent-bright: #ff4d00;
-  --accent-contrast: #ffffff;
-  --teal: #059669;
-  --teal-bright: #10b981;
+  /* Official VMS Signal Green (#84C339) + High-Contrast Text Accent (#477910) */
+  --vms-green: #84c339;
+  --accent: #477910;
+  --accent-bright: #84c339;
+  --accent-contrast: #0a0a0c;
+  --teal: #15803d;
+  --teal-bright: #84c339;
   --danger: #dc2626;
 
   /* Editorial & Technical Typography */
@@ -160,8 +161,8 @@ p {
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--text);
-  background: #fff7ed;
-  border: 1px solid var(--accent);
+  background: #f4fce8;
+  border: 1px solid var(--vms-green);
   padding: 3px 9px;
 }
 
@@ -224,14 +225,14 @@ p {
 }
 
 .tag--teal {
-  background: #ecfdf5;
-  border-color: var(--teal);
-  color: var(--teal);
+  background: #f4fce8;
+  border-color: var(--vms-green);
+  color: var(--accent);
 }
 
 .tag--amber {
-  background: #fff7ed;
-  border-color: var(--accent);
+  background: #f4fce8;
+  border-color: var(--vms-green);
   color: var(--accent);
 }
 
@@ -269,6 +270,17 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 12px;
+}
+
+.logo__img {
+  height: 44px;
+  width: auto;
+  display: block;
+}
+
+.logo__img--footer {
+  height: 62px;
+  width: auto;
 }
 
 .logo__mark {
@@ -493,13 +505,13 @@ p {
 }
 
 .btn--primary {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--vms-green);
+  color: #0a0a0c;
   border-color: var(--border-strong);
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: #e64500;
+  background: #92d444;
 }
 
 .btn--outline,
@@ -608,18 +620,19 @@ p {
   font-size: clamp(2.35rem, 4.4vw, 3.85rem);
   line-height: 1.03;
   margin-bottom: 18px;
+  color: #0a0a0c;
 }
 
 .hero-editorial__serif {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  color: var(--muted);
+  color: #27272a;
 }
 
 .hero-editorial__desc {
   font-size: 1.12rem;
-  color: var(--muted);
+  color: #27272a;
   max-width: 540px;
   margin-bottom: 18px;
 }
@@ -629,15 +642,17 @@ p {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 10px 14px;
   background: var(--alt);
-  border-left: 3px solid var(--accent);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--vms-green);
   font-family: var(--font-mono);
   font-size: 0.78rem;
+  color: #0a0a0c;
 }
 
 .mono-key {
-  color: var(--muted);
+  color: #52525b;
 }
 
 .hero-editorial__actions {
@@ -751,6 +766,10 @@ p {
   font-weight: 700;
 }
 
+.cad-step--active .cad-step__num {
+  color: var(--vms-green);
+}
+
 .cad-step__name {
   font-family: var(--font-sans);
   font-size: 0.76rem;
@@ -859,8 +878,8 @@ p {
 }
 
 .ledger-row--expanded .ledger-row__icon {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--vms-green);
+  color: #0a0a0c;
 }
 
 .ledger-row__badge {
@@ -913,7 +932,7 @@ p {
 .ledger-price-box {
   background: #ffffff;
   border: 1.5px solid var(--border-strong);
-  border-left: 5px solid var(--accent);
+  border-left: 5px solid var(--vms-green);
   padding: 16px 18px;
   margin-bottom: 22px;
 }
@@ -1011,7 +1030,7 @@ p {
 }
 
 .blueprint-cell:hover {
-  background: #fff7ed;
+  background: #f4fce8;
 }
 
 .blueprint-cell__head {

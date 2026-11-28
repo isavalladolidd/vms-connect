@@ -69,8 +69,8 @@ function TelemetrySchematic({ activeIndex, onSelectNode }) {
             cy={nodes[activeIndex].y}
             r="44"
             fill="none"
-            stroke="#ff4d00"
-            strokeWidth="1"
+            stroke="#5a9418"
+            strokeWidth="1.25"
             strokeDasharray="3 4"
             initial={false}
             animate={{
@@ -100,10 +100,10 @@ function TelemetrySchematic({ activeIndex, onSelectNode }) {
                   <motion.path
                     d={lk.path}
                     fill="none"
-                    stroke="#ff4d00"
-                    strokeWidth="2.5"
-                    strokeDasharray="8 140"
-                    initial={{ strokeDashoffset: 148 }}
+                    stroke="#84c339"
+                    strokeWidth="2.8"
+                    strokeDasharray="10 140"
+                    initial={{ strokeDashoffset: 150 }}
                     animate={{ strokeDashoffset: 0 }}
                     transition={{
                       duration: 1.6,
@@ -132,14 +132,14 @@ function TelemetrySchematic({ activeIndex, onSelectNode }) {
                   y="-18"
                   width="36"
                   height="36"
-                  fill={isActive ? '#ff4d00' : '#ffffff'}
+                  fill={isActive ? '#84c339' : '#ffffff'}
                   stroke="#0a0a0c"
                   strokeWidth={isActive ? '2' : '1.5'}
                 />
                 <text
                   textAnchor="middle"
                   dy="4"
-                  fill={isActive ? '#ffffff' : '#0a0a0c'}
+                  fill="#0a0a0c"
                   fontSize="10"
                   fontFamily="var(--font-mono)"
                   fontWeight="700"
@@ -171,7 +171,7 @@ function TelemetrySchematic({ activeIndex, onSelectNode }) {
                   <text
                     textAnchor="middle"
                     y="24"
-                    fill={isActive ? '#ff4d00' : '#71717a'}
+                    fill={isActive ? '#84c339' : '#52525b'}
                     fontSize="7.5"
                     fontFamily="var(--font-mono)"
                   >

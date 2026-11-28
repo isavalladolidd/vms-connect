@@ -49,14 +49,11 @@ export default function Header() {
       </a>
       <div className="container header__inner">
         <Link to="/" className="logo" onClick={() => setOpen(false)}>
-          <span className="logo__mark" aria-hidden="true">
-            <span className="logo__v">V</span>
-            <span className="logo__led" />
-          </span>
-          <span className="logo__text">
-            <strong>{brand.name}</strong>
-            <small>{brand.tagline}</small>
-          </span>
+          <img
+            src="/one-line-logo-2.png"
+            alt={`${brand.name} — ${brand.tagline}`}
+            className="logo__img"
+          />
         </Link>
 
         <nav className="nav-desktop" aria-label="Navegación principal">

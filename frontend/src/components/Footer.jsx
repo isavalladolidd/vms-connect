@@ -9,14 +9,12 @@ export default function Footer() {
         <div className="footer__top">
           <div className="footer__brand">
             <div className="logo logo--footer">
-              <span className="logo__mark" aria-hidden="true">
-                <span className="logo__v">V</span>
-                <span className="logo__led" />
-              </span>
-              <span className="logo__text">
-                <strong>{brand.name}</strong>
-                <small>{brand.tagline}</small>
-              </span>
+              <img
+                src="/logo transparency-cut.png"
+                alt={`${brand.name} — ${brand.tagline}`}
+                className="logo__img logo__img--footer"
+                loading="lazy"
+              />
             </div>
             <p className="footer__desc">
               Ingeniería en redes de telecomunicaciones, servidores Linux/BSD, enlaces de

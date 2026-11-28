@@ -129,9 +129,11 @@ export default function Login() {
           transition={{ duration: 0.4, delay: 0.05 }}
         >
           <div className="auth-panel__header">
-            <span className="auth-panel__icon" aria-hidden="true">
-              <IconLock />
-            </span>
+            <img
+              src="/logo transparency-cut.png"
+              alt="VMS Network & Computing"
+              style={{ height: '42px', width: 'auto' }}
+            />
             <div>
               <p className="mono-label">TERMINAL DE ACCESO</p>
               <h2 className="auth-panel__title">
