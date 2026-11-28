@@ -17,7 +17,7 @@ A single shared client with the publishable key and no user token. It runs with 
 Use it for flows where there is no user yet:
 
 - `supabase.auth.getUser(token)` in `SupabaseJWT` to validate a token.
-- `signInWithPassword` and `refreshSession` in the auth routes.
+- `signInWithPassword`, `signUp`, and `refreshSession` in the auth routes.
 
 Do not use it for data queries on behalf of a user.
 

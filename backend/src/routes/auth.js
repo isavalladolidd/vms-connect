@@ -1,6 +1,6 @@
 // documentation: docs/backend/routes-auth.md
 import express from "express";
-import supabase from "../clients/vms_supabase.js";
+import supabase, { createUserClient } from "../clients/vms_supabase.js";
 import { BearerTokenGlobal, SupabaseJWT } from "../middlewares/auth.js";
 
 const router = express.Router()
@@ -15,7 +15,7 @@ router.post("/login",BearerTokenGlobal, async (req,res) => {
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
-    if (error){
+    if (error || !data?.session){
         return res.status(401).json({ error: "Invalid credentials" })
     }
 
@@ -25,6 +25,38 @@ router.post("/login",BearerTokenGlobal, async (req,res) => {
         expires_at: data.session.expires_at,
         user: { id: data.user.id, email: data.user.email },
     })
+})
+
+router.post("/signup", BearerTokenGlobal, async (req, res) => {
+    const email = req.body?.email;
+    const password = req.body?.password;
+    const name = req.body?.name;
+
+    if (!email || !password) {
+        return res.status(400).json({ error: "Email and password are required" });
+    }
+
+    if (String(password).length < 6) {
+        return res.status(400).json({ error: "Password must be at least 6 characters" });
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: name ? { data: { name } } : undefined,
+    });
+
+    if (error || !data?.user) {
+        return res.status(400).json({ error: error?.message || "Could not create account" });
+    }
+
+    res.status(201).json({
+        access_token: data.session?.access_token ?? null,
+        refresh_token: data.session?.refresh_token ?? null,
+        expires_at: data.session?.expires_at ?? null,
+        confirmation_required: !data.session,
+        user: { id: data.user.id, email: data.user.email },
+    });
 })
 
 router.post("/refresh", BearerTokenGlobal, async (req,res) => {
@@ -44,7 +76,19 @@ router.post("/refresh", BearerTokenGlobal, async (req,res) => {
         access_token: data.session.access_token,
         refresh_token: data.session.refresh_token,
         expires_at: data.session.expires_at,
+        user: data.user ? { id: data.user.id, email: data.user.email } : undefined,
     })
+})
+
+router.post("/logout", SupabaseJWT, async (req, res) => {
+    const userClient = createUserClient(req.auth.accessToken);
+    const { error } = await userClient.auth.signOut();
+
+    if (error) {
+        return res.status(500).json({ error: "Failed to revoke session" });
+    }
+
+    res.json({ ok: true });
 })
 
 router.get("/me", SupabaseJWT, (req,res) => {
