@@ -83,9 +83,15 @@ export default function Header() {
           {isAuthenticated ? (
             <div className="user-bar">
               <Link
+                to="/admin"
+                className={`btn btn--sm ${location.pathname === '/admin' ? 'btn--primary' : 'btn--outline'}`}
+              >
+                <span>Panel Admin</span>
+              </Link>
+              <Link
                 to="/panel"
                 className={`user-bar__chip ${location.pathname === '/panel' ? 'user-bar__chip--active' : ''}`}
-                title="Ir al Portal Técnico"
+                title="Ir al Portal de Servicios"
               >
                 <span className="status-led" aria-hidden="true" />
                 <span className="user-bar__email">{user?.email}</span>
@@ -101,7 +107,13 @@ export default function Header() {
               </button>
             </div>
           ) : (
-            <div className="auth-cta-group">
+            <div className="auth-cta-group" style={{ display: 'flex', gap: '8px' }}>
+              <Link
+                to="/admin"
+                className={`btn btn--sm ${location.pathname === '/admin' ? 'btn--primary' : 'btn--outline'}`}
+              >
+                <span>Panel Admin</span>
+              </Link>
               <Link
                 to="/acceso"
                 className={`btn btn--sm ${location.pathname === '/acceso' ? 'btn--primary' : 'btn--outline'}`}

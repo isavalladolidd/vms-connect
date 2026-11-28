@@ -397,7 +397,144 @@
       ]
     },
     {
-      "name": "5. OpenAPI / Swagger Docs",
+      "name": "5. Admin Panel (Clients, Doubts & Users)",
+      "item": [
+        {
+          "name": "GET /clients — List All Clients with Doubts & Tickets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clients",
+              "host": ["{{base_url}}"],
+              "path": ["clients"]
+            }
+          }
+        },
+        {
+          "name": "POST /clients — Register New Client",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ing. Carlos Mendoza\",\n  \"company\": \"Grupo Hotelero Costa\",\n  \"email\": \"cmendoza@hotelcosta.mx\",\n  \"phone\": \"+52 954 110 2233\",\n  \"zoneId\": \"zone-costa\",\n  \"servicePlan\": \"Enlace Inalámbrico Empresarial\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients",
+              "host": ["{{base_url}}"],
+              "path": ["clients"]
+            }
+          }
+        },
+        {
+          "name": "GET /doubts — List All Client Doubts / Inquiries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/doubts",
+              "host": ["{{base_url}}"],
+              "path": ["doubts"]
+            }
+          }
+        },
+        {
+          "name": "POST /doubts — Create Client Doubt / Inquiry",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"Ing. Laura Hernández\",\n  \"company\": \"Transportes Oaxaca\",\n  \"email\": \"laura@transportesoax.mx\",\n  \"phone\": \"+52 951 220 3344\",\n  \"serviceId\": \"redes-telecom\",\n  \"serviceTitle\": \"Redes e Infraestructura\",\n  \"question\": \"¿Pueden enlazar dos sucursales a 15 km de distancia en Valles Centrales?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/doubts",
+              "host": ["{{base_url}}"],
+              "path": ["doubts"]
+            }
+          }
+        },
+        {
+          "name": "PATCH /doubts/:id — Answer Client Doubt",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESPONDIDA\",\n  \"answer\": \"Sí, contamos con línea de vista desde el cerro y equipos de 5.8 GHz.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/doubts/dbt-2001",
+              "host": ["{{base_url}}"],
+              "path": ["doubts", "dbt-2001"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /doubts/:id — Delete Doubt",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/doubts/dbt-2002",
+              "host": ["{{base_url}}"],
+              "path": ["doubts", "dbt-2002"]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/users — List All Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/users",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "users"]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/users — Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"cmendoza\",\n  \"email\": \"cmendoza@hotelcosta.mx\",\n  \"number\": \"9541102233\",\n  \"name\": \"Carlos\",\n  \"lastname\": \"Mendoza\",\n  \"user_role\": \"user\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/users",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "users"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/users/:id — Eliminate User",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/users/usr-05",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "users", "usr-05"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. OpenAPI / Swagger Docs",
       "item": [
         {
           "name": "GET /api-docs.json — OpenAPI 3.0 Specification",

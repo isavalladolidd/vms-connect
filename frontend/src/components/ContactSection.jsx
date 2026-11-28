@@ -2,30 +2,63 @@ import { useState } from 'react'
 import { brand, services } from '../data/content'
 import { IconWhatsApp, IconMail } from './Icons'
 
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '')
+
 export default function ContactSection() {
   const [name, setName] = useState('')
   const [company, setCompany] = useState('')
+  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
   const [serviceId, setServiceId] = useState(services[0].id)
   const [details, setDetails] = useState('')
-  const [channel, setChannel] = useState('whatsapp')
+  const [channel, setChannel] = useState('panel')
   const [feedback, setFeedback] = useState('')
+  const [successMsg, setSuccessMsg] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const selectedService = services.find((s) => s.id === serviceId) || services[0]
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     if (!name.trim() || !details.trim()) {
-      setFeedback('Por favor indica tu nombre y una breve descripción de tu requerimiento.')
+      setFeedback('Por favor indica tu nombre y tu duda o requerimiento.')
       return
     }
     setFeedback('')
+    setSuccessMsg('')
+    setSubmitting(true)
+
+    try {
+      await fetch(`${API_BASE}/doubts`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          clientName: name.trim(),
+          company: company.trim() || 'Particular',
+          email: email.trim() || 'contacto@cliente.mx',
+          phone: phone.trim() || 'No especificado',
+          serviceId: selectedService.id,
+          serviceTitle: selectedService.title,
+          question: details.trim(),
+        }),
+      })
+      setSuccessMsg(
+        'Tu duda / solicitud quedó registrada en el Panel de Administración de V Microsistemas.'
+      )
+    } catch {
+      // Continue with external channel if offline
+    } finally {
+      setSubmitting(false)
+    }
 
     const summary = [
-      `Hola ${brand.name}, solicito una cotización técnica:`,
+      `Hola ${brand.name}, tengo una consulta / solicitud de cotización:`,
       `• Nombre: ${name.trim()}`,
       company.trim() ? `• Empresa/Institución: ${company.trim()}` : null,
+      email.trim() ? `• Correo: ${email.trim()}` : null,
+      phone.trim() ? `• Teléfono: ${phone.trim()}` : null,
       `• Servicio de interés: ${selectedService.title} (${selectedService.priceLabel})`,
-      `• Requerimiento: ${details.trim()}`,
+      `• Consulta: ${details.trim()}`,
     ]
       .filter(Boolean)
       .join('\n')
@@ -33,12 +66,18 @@ export default function ContactSection() {
     if (channel === 'whatsapp') {
       const url = `https://wa.me/${brand.phone}?text=${encodeURIComponent(summary)}`
       window.open(url, '_blank', 'noopener,noreferrer')
-    } else {
+    } else if (channel === 'email') {
       const subject = encodeURIComponent(
-        `Cotización ${selectedService.title} - ${name.trim()}`
+        `Consulta ${selectedService.title} - ${name.trim()}`
       )
       const body = encodeURIComponent(summary)
       window.location.href = `mailto:${brand.email}?subject=${subject}&body=${body}`
+    } else {
+      setName('')
+      setCompany('')
+      setEmail('')
+      setPhone('')
+      setDetails('')
     }
   }
 
@@ -99,6 +138,12 @@ export default function ContactSection() {
             </div>
           )}
 
+          {successMsg && (
+            <div className="alert alert--success" role="status">
+              {successMsg}
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="contact-form" noValidate>
             <div className="form-row-2">
               <div className="form-field">
@@ -124,6 +169,29 @@ export default function ContactSection() {
               </div>
             </div>
 
+            <div className="form-row-2">
+              <div className="form-field">
+                <label htmlFor="contact-email">Correo electrónico</label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  placeholder="laura@empresa.mx"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="contact-phone">Teléfono / WhatsApp</label>
+                <input
+                  id="contact-phone"
+                  type="tel"
+                  placeholder="+52 954 000 0000"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+              </div>
+            </div>
+
             <div className="form-field">
               <label htmlFor="contact-service">Especialidad requerida</label>
               <select
@@ -140,12 +208,12 @@ export default function ContactSection() {
             </div>
 
             <div className="form-field">
-              <label htmlFor="contact-details">Descripción del proyecto o falla *</label>
+              <label htmlFor="contact-details">Duda, consulta o descripción del proyecto *</label>
               <textarea
                 id="contact-details"
                 rows="4"
                 required
-                placeholder="Ej. Necesitamos enlazar dos sucursales a 12 km, reordenar un rack de 42U o desarrollar un portal web..."
+                placeholder="Escribe tu duda técnica o proyecto (ej. enlazar dos sucursales a 12 km, reordenar un rack o desarrollar un portal web)..."
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
               />
@@ -154,14 +222,24 @@ export default function ContactSection() {
             <div className="contact-form__actions">
               <button
                 type="submit"
-                onClick={() => setChannel('whatsapp')}
+                disabled={submitting}
+                onClick={() => setChannel('panel')}
                 className="btn btn--primary"
+              >
+                <span>Enviar Consulta Directa</span>
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                onClick={() => setChannel('whatsapp')}
+                className="btn btn--outline"
               >
                 <IconWhatsApp />
                 <span>Enviar por WhatsApp</span>
               </button>
               <button
                 type="submit"
+                disabled={submitting}
                 onClick={() => setChannel('email')}
                 className="btn btn--outline"
               >

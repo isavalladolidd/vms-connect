@@ -50,6 +50,28 @@ class UserService{
 
         return user
     }
+
+    async GetAllUsers(auth){
+        const { data, error } = await clientFor(auth).from("users").select("*")
+
+        if (error){
+            console.error(error)
+            throw error
+        }
+
+        return data || []
+    }
+
+    async DeleteUser(auth, user_id){
+        const { error } = await clientFor(auth).from("users").delete().eq("id", user_id)
+
+        if (error){
+            console.error(error)
+            throw error
+        }
+
+        return true
+    }
 }
 
 const userService = new UserService();

@@ -548,6 +548,177 @@ const swaggerDocument = {
         },
       },
     },
+    "/clients": {
+      get: {
+        tags: ["Admin Panel"],
+        summary: "Listar clientes con sus dudas y tickets asociados",
+        responses: {
+          200: { description: "Directorio de clientes y métricas" },
+        },
+      },
+      post: {
+        tags: ["Admin Panel"],
+        summary: "Registrar nuevo cliente en el directorio",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["name", "email"],
+                properties: {
+                  name: { type: "string", example: "Ing. Carlos Mendoza" },
+                  company: { type: "string", example: "Grupo Hotelero Costa" },
+                  email: { type: "string", example: "cmendoza@hotelcosta.mx" },
+                  phone: { type: "string", example: "+52 954 110 2233" },
+                  zoneId: { type: "string", example: "zone-costa" },
+                  servicePlan: { type: "string", example: "Enlace Inalámbrico Empresarial" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: "Cliente registrado" },
+        },
+      },
+    },
+    "/doubts": {
+      get: {
+        tags: ["Admin Panel"],
+        summary: "Listar dudas y consultas recibidas de clientes",
+        parameters: [
+          {
+            name: "status",
+            in: "query",
+            schema: { type: "string", enum: ["PENDIENTE", "RESPONDIDA"] },
+          },
+        ],
+        responses: {
+          200: { description: "Lista de dudas y consultas" },
+        },
+      },
+      post: {
+        tags: ["Admin Panel"],
+        summary: "Registrar una nueva duda o consulta de cliente",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["clientName", "question"],
+                properties: {
+                  clientName: { type: "string", example: "Ing. Laura Hernández" },
+                  company: { type: "string", example: "Transportes Oaxaca" },
+                  email: { type: "string", example: "laura@transportesoax.mx" },
+                  phone: { type: "string", example: "+52 951 220 3344" },
+                  serviceId: { type: "string", example: "redes-telecom" },
+                  serviceTitle: { type: "string", example: "Redes e Infraestructura" },
+                  question: {
+                    type: "string",
+                    example: "¿Pueden enlazar dos sucursales a 15 km de distancia en Valles Centrales?",
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: "Duda registrada" },
+        },
+      },
+    },
+    "/doubts/{id}": {
+      patch: {
+        tags: ["Admin Panel"],
+        summary: "Responder o actualizar el estado de una duda de cliente",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" }, example: "dbt-2001" },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  status: { type: "string", enum: ["PENDIENTE", "RESPONDIDA"] },
+                  answer: {
+                    type: "string",
+                    example: "Sí, contamos con línea de vista desde el cerro y equipos de 5.8 GHz.",
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Consulta actualizada" },
+        },
+      },
+      delete: {
+        tags: ["Admin Panel"],
+        summary: "Eliminar una consulta del listado",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" }, example: "dbt-2001" },
+        ],
+        responses: {
+          200: { description: "Consulta eliminada" },
+        },
+      },
+    },
+    "/admin/users": {
+      get: {
+        tags: ["Admin Panel"],
+        summary: "Listar todos los usuarios registrados en el sistema",
+        responses: {
+          200: { description: "Directorio de usuarios" },
+        },
+      },
+      post: {
+        tags: ["Admin Panel"],
+        summary: "Crear un nuevo usuario (cliente, técnico o administrador)",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["name", "email"],
+                properties: {
+                  username: { type: "string", example: "cmendoza" },
+                  email: { type: "string", example: "cmendoza@empresa.mx" },
+                  number: { type: "string", example: "9545599291" },
+                  name: { type: "string", example: "Carlos" },
+                  lastname: { type: "string", example: "Mendoza" },
+                  user_role: {
+                    type: "string",
+                    enum: ["user", "employee", "admin"],
+                    example: "user",
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: "Usuario creado" },
+        },
+      },
+    },
+    "/admin/users/{id}": {
+      delete: {
+        tags: ["Admin Panel"],
+        summary: "Eliminar un usuario por ID o correo",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" }, example: "usr-05" },
+        ],
+        responses: {
+          200: { description: "Usuario eliminado" },
+        },
+      },
+    },
   },
 };
 

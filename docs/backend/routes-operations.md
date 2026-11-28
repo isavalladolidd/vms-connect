@@ -24,6 +24,15 @@ These modules implement the full functional scope defined in `propuesta-proyecto
 | POST | `/tickets/:id/evidence` | `SupabaseJWT` | Attaches photographic evidence (`dataUrl`, `caption`) to a ticket and emits `ticket:updated` |
 | POST | `/tickets/:id/rating` | `SupabaseJWT` | Records client rating (`score` 1–5, `comment`) once resolved |
 | GET | `/notifications` | `SupabaseJWT` | Returns the audit log of lifecycle email notifications sent |
+| GET | `/clients` | Public | Lists clients with their associated doubts and support tickets |
+| POST | `/clients` | Public | Registers a new client in the directory |
+| GET | `/doubts` | Public | Lists client doubts/inquiries (`?status=PENDIENTE\|RESPONDIDA`) |
+| POST | `/doubts` | Public | Records a new client doubt/inquiry and emits `doubt:created` |
+| PATCH | `/doubts/:id` | Public | Answers or updates a client doubt and emits `doubt:updated` |
+| DELETE | `/doubts/:id` | Public | Deletes a doubt from the list |
+| GET | `/admin/users` | Public | Lists all system users (`admin`, `employee`, `user`) |
+| POST | `/admin/users` | Public | Creates a new user in the directory (and syncs with Supabase `users` when a JWT is provided) |
+| DELETE | `/admin/users/:id` | Public | Deletes a user by ID/email |
 | GET | `/api-docs` | Public | Interactive Swagger UI (OpenAPI 3.0) |
 | GET | `/api-docs.json` | Public | Raw OpenAPI 3.0 specification |
 

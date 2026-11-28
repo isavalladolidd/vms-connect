@@ -236,13 +236,346 @@ const initialTickets = [
   },
 ];
 
+const initialClients = [
+  {
+    id: "cli-01",
+    code: "CL-001",
+    name: "Alicia Díaz",
+    company: "DVT Telecomunicaciones",
+    email: "alicia.diaz@dvt.mx",
+    phone: "+52 954 118 2400",
+    zoneId: "zone-costa",
+    zoneName: "Costa Oaxaqueña (Puerto Escondido · Huatulco)",
+    servicePlan: "Enlace Inalámbrico PtMP + Soporte NOC",
+    status: "ACTIVO",
+    linkIds: ["link-rmo-02"],
+    createdAt: "2025-04-12T10:00:00.000Z",
+  },
+  {
+    id: "cli-02",
+    code: "CL-002",
+    name: "Jesús Pérez",
+    company: "PEMEX / Nodo Operativo",
+    email: "jesus.perez@pemex.gob.mx",
+    phone: "+52 951 204 8810",
+    zoneId: "zone-valles",
+    zoneName: "Valles Centrales (Oaxaca de Juárez · Tlacolula)",
+    servicePlan: "Cuarto de Datos Cat6A + Firewall OpenBSD",
+    status: "ACTIVO",
+    linkIds: ["link-oax-02"],
+    createdAt: "2024-11-03T09:30:00.000Z",
+  },
+  {
+    id: "cli-03",
+    code: "CL-003",
+    name: "Dirección de Tecnologías",
+    company: "Gobierno de Oaxaca",
+    email: "enlaces.ti@oaxaca.gob.mx",
+    phone: "+52 951 501 5000",
+    zoneId: "zone-valles",
+    zoneName: "Valles Centrales (Oaxaca de Juárez · Tlacolula)",
+    servicePlan: "Dorsal Fibra 10G + Microondas de Respaldo",
+    status: "ACTIVO",
+    linkIds: ["link-oax-01"],
+    createdAt: "2023-08-20T14:00:00.000Z",
+  },
+  {
+    id: "cli-04",
+    code: "CL-004",
+    name: "Coordinación Regional",
+    company: "VIGS Operaciones",
+    email: "operaciones@vigs.mx",
+    phone: "+52 951 312 4590",
+    zoneId: "zone-sierra",
+    zoneName: "Sierra Sur y Mixteca Rural (Miahuatlán · Juxtlahuaca)",
+    servicePlan: "Torre Enlace Largo Alcance Miahuatlán",
+    status: "MANTENIMIENTO",
+    linkIds: ["link-sierra-01"],
+    createdAt: "2025-01-15T11:20:00.000Z",
+  },
+  {
+    id: "cli-05",
+    code: "CL-005",
+    name: "Gerencia de Operaciones",
+    company: "RMO Comunicaciones",
+    email: "noc@rmocomunicaciones.mx",
+    phone: "+52 954 559 9291",
+    zoneId: "zone-costa",
+    zoneName: "Costa Oaxaqueña (Puerto Escondido · Huatulco)",
+    servicePlan: "Troncal Microondas 5.8 GHz Cerro Vigía",
+    status: "ACTIVO",
+    linkIds: ["link-rmo-01"],
+    createdAt: "2022-06-01T08:00:00.000Z",
+  },
+];
+
+const initialDoubts = [
+  {
+    id: "dbt-2001",
+    code: "CON-2001",
+    clientName: "Ing. Roberto Morales",
+    company: "Hotel Mirador Huatulco",
+    email: "rmorales@miradorhuatulco.mx",
+    phone: "+52 958 587 1120",
+    serviceId: "redes-telecom",
+    serviceTitle: "Redes e Infraestructura",
+    question:
+      "¿Cuál es el tiempo estimado de instalación para un enlace dedicado de microondas hacia la zona hotelera de Tangolunda y qué garantía ofrecen ante lluvias fuertes?",
+    status: "PENDIENTE",
+    answer: "",
+    createdAt: "2026-11-28T11:15:00.000Z",
+    updatedAt: "2026-11-28T11:15:00.000Z",
+  },
+  {
+    id: "dbt-2002",
+    code: "CON-2002",
+    clientName: "Lic. Mariana Solís",
+    company: "Cooperativa Café Sierra Sur",
+    email: "msolis@cafesierrasur.mx",
+    phone: "+52 951 429 3301",
+    serviceId: "data-science-python",
+    serviceTitle: "Data Science y Analítica en Python",
+    question:
+      "Tenemos registros de producción y logística en hojas de Excel de 5 años. ¿Pueden automatizar un tablero en Python que pronostique acopio por comunidad?",
+    status: "PENDIENTE",
+    answer: "",
+    createdAt: "2026-11-28T13:05:00.000Z",
+    updatedAt: "2026-11-28T13:05:00.000Z",
+  },
+  {
+    id: "dbt-2003",
+    code: "CON-2003",
+    clientName: "Alicia Díaz",
+    company: "DVT Telecomunicaciones",
+    email: "alicia.diaz@dvt.mx",
+    phone: "+52 954 118 2400",
+    serviceId: "asesoria-linux-telecom",
+    serviceTitle: "Asesoría Técnica y Normativa",
+    question:
+      "Necesitamos validar la configuración de nuestro servidor FreeBSD de borde y ampliar la póliza mensual a dos nodos adicionales en Puerto Escondido.",
+    status: "RESPONDIDA",
+    answer:
+      "Con gusto Alicia. Podemos agendar la auditoría remota de pf.conf este lunes y anexar los 2 nodos a su póliza actual con tarifa preferencial.",
+    createdAt: "2026-11-27T16:40:00.000Z",
+    updatedAt: "2026-11-28T09:20:00.000Z",
+  },
+];
+
+const initialUsersDirectory = [
+  {
+    id: "usr-01",
+    username: "fvilladolid",
+    email: "ficovh@gmail.com",
+    number: "9545599291",
+    name: "Federico",
+    lastname: "Villadolid",
+    user_rol: "admin",
+    createdAt: "2023-01-10T08:00:00.000Z",
+  },
+  {
+    id: "usr-02",
+    username: "dgalvez",
+    email: "diego.redes@vmicrosistemas.mx",
+    number: "9511023344",
+    name: "Diego",
+    lastname: "Gálvez Bricio",
+    user_rol: "employee",
+    createdAt: "2024-03-14T10:00:00.000Z",
+  },
+  {
+    id: "usr-03",
+    username: "ivalladolid",
+    email: "isabel.telecom@vmicrosistemas.mx",
+    number: "9541209988",
+    name: "Isabel",
+    lastname: "Valladolid",
+    user_rol: "employee",
+    createdAt: "2024-03-14T10:05:00.000Z",
+  },
+  {
+    id: "usr-04",
+    username: "adiaz",
+    email: "alicia.diaz@dvt.mx",
+    number: "9541182400",
+    name: "Alicia",
+    lastname: "Díaz",
+    user_rol: "user",
+    createdAt: "2025-04-12T10:00:00.000Z",
+  },
+  {
+    id: "usr-05",
+    username: "jperez",
+    email: "jesus.perez@pemex.gob.mx",
+    number: "9512048810",
+    name: "Jesús",
+    lastname: "Pérez",
+    user_rol: "user",
+    createdAt: "2024-11-03T09:30:00.000Z",
+  },
+];
+
 class OperationsService {
   constructor() {
     this.zones = structuredClone(initialZones);
     this.technicians = structuredClone(initialTechnicians);
     this.links = structuredClone(initialLinks);
     this.tickets = structuredClone(initialTickets);
+    this.clients = structuredClone(initialClients);
+    this.doubts = structuredClone(initialDoubts);
+    this.usersDirectory = structuredClone(initialUsersDirectory);
     this.ticketSeq = 1003;
+    this.doubtSeq = 2004;
+    this.clientSeq = 6;
+    this.userSeq = 6;
+  }
+
+  getClients() {
+    return this.clients.map((cli) => {
+      const clientTickets = this.tickets.filter(
+        (t) =>
+          t.clientEmail.toLowerCase() === cli.email.toLowerCase() ||
+          t.clientName.toLowerCase().includes(cli.name.toLowerCase())
+      );
+      const clientDoubts = this.doubts.filter(
+        (d) =>
+          d.email.toLowerCase() === cli.email.toLowerCase() ||
+          d.clientName.toLowerCase().includes(cli.name.toLowerCase())
+      );
+      return {
+        ...cli,
+        ticketCount: clientTickets.length,
+        openTicketCount: clientTickets.filter((t) => t.status !== "RESUELTO" && t.status !== "CANCELADO").length,
+        doubtCount: clientDoubts.length,
+        tickets: clientTickets,
+        doubts: clientDoubts,
+      };
+    });
+  }
+
+  createClient(payload) {
+    const seq = this.clientSeq++;
+    const zone = this.zones.find((z) => z.id === payload.zoneId) || this.zones[0];
+    const newClient = {
+      id: `cli-0${seq}`,
+      code: `CL-00${seq}`,
+      name: (payload.name || "Nuevo Cliente").trim(),
+      company: (payload.company || "Empresa").trim(),
+      email: (payload.email || `cliente${seq}@empresa.mx`).trim(),
+      phone: (payload.phone || "+52 954 000 0000").trim(),
+      zoneId: zone.id,
+      zoneName: zone.name,
+      servicePlan: (payload.servicePlan || "Servicio administrado").trim(),
+      status: "ACTIVO",
+      linkIds: [],
+      createdAt: new Date().toISOString(),
+    };
+    this.clients.unshift(newClient);
+    return newClient;
+  }
+
+  getDoubts({ status } = {}) {
+    return this.doubts.filter((d) => {
+      if (status && d.status !== status) return false;
+      return true;
+    });
+  }
+
+  createDoubt(payload) {
+    const seq = this.doubtSeq++;
+    const now = new Date().toISOString();
+    const newDoubt = {
+      id: `dbt-${seq}`,
+      code: `CON-${seq}`,
+      clientName: (payload.clientName || payload.name || "Visitante Web").trim(),
+      company: (payload.company || "Particular").trim(),
+      email: (payload.email || "contacto@cliente.mx").trim(),
+      phone: (payload.phone || "No especificado").trim(),
+      serviceId: payload.serviceId || "redes-telecom",
+      serviceTitle: payload.serviceTitle || "Consulta General",
+      question: (payload.question || payload.details || "").trim(),
+      status: "PENDIENTE",
+      answer: "",
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    this.doubts.unshift(newDoubt);
+    emitRealtimeEvent("doubt:created", { doubt: newDoubt });
+    return newDoubt;
+  }
+
+  updateDoubt(id, { status, answer }) {
+    const doubt = this.doubts.find((d) => d.id === id || d.code === id);
+    if (!doubt) return null;
+
+    if (typeof answer === "string") {
+      doubt.answer = answer.trim();
+    }
+    if (status) {
+      doubt.status = status;
+    } else if (doubt.answer) {
+      doubt.status = "RESPONDIDA";
+    }
+    doubt.updatedAt = new Date().toISOString();
+
+    emitRealtimeEvent("doubt:updated", { doubt });
+    return doubt;
+  }
+
+  deleteDoubt(id) {
+    const idx = this.doubts.findIndex((d) => d.id === id || d.code === id);
+    if (idx === -1) return false;
+    const [removed] = this.doubts.splice(idx, 1);
+    emitRealtimeEvent("doubt:deleted", { id: removed.id });
+    return true;
+  }
+
+  getUsersDirectory() {
+    return this.usersDirectory;
+  }
+
+  createDirectoryUser({ username, email, number, name, lastname, user_role }) {
+    const seq = this.userSeq++;
+    const newUser = {
+      id: `usr-0${seq}`,
+      username: (username || email.split("@")[0]).trim(),
+      email: email.trim(),
+      number: (number || "9540000000").trim(),
+      name: (name || "Usuario").trim(),
+      lastname: (lastname || "").trim(),
+      user_rol: user_role || "user",
+      createdAt: new Date().toISOString(),
+    };
+    this.usersDirectory.unshift(newUser);
+
+    // If role is user/client, also ensure they appear in clients list
+    if (newUser.user_rol === "user") {
+      const exists = this.clients.some(
+        (c) => c.email.toLowerCase() === newUser.email.toLowerCase()
+      );
+      if (!exists) {
+        this.createClient({
+          name: `${newUser.name} ${newUser.lastname}`.trim(),
+          company: newUser.username,
+          email: newUser.email,
+          phone: newUser.number,
+          servicePlan: "Cuenta registrada por administrador",
+        });
+      }
+    }
+
+    emitRealtimeEvent("user:created", { user: newUser });
+    return newUser;
+  }
+
+  deleteDirectoryUser(idOrEmail) {
+    const idx = this.usersDirectory.findIndex(
+      (u) => u.id === idOrEmail || u.email === idOrEmail || u.username === idOrEmail
+    );
+    if (idx === -1) return null;
+    const [removed] = this.usersDirectory.splice(idx, 1);
+    emitRealtimeEvent("user:deleted", { id: removed.id, email: removed.email });
+    return removed;
   }
 
   getZones() {
@@ -554,6 +887,10 @@ class OperationsService {
       totalZones: this.zones.length,
       avgRating,
       notificationsSent: getNotificationHistory().length,
+      totalClients: this.clients.length,
+      totalDoubts: this.doubts.length,
+      pendingDoubts: this.doubts.filter((d) => d.status === "PENDIENTE").length,
+      totalUsers: this.usersDirectory.length,
     };
   }
 }

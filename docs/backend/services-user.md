@@ -11,6 +11,8 @@ Internally each call does `createUserClient(auth.accessToken)`, so queries run a
 | `CreateUser(auth, username, email, number, name, lastname, user_role)` | Inserts a row into `users` (`user_role` is stored in the `user_rol` column). Returns `true`. |
 | `GetUserByEmail(auth, email)` | Returns the first matching row, or `undefined`. |
 | `GetUserById(auth, user_id)` | Returns the first matching row, or `undefined`. |
+| `GetAllUsers(auth)` | Returns all rows from `users` allowed by RLS. |
+| `DeleteUser(auth, user_id)` | Deletes a row from `users` by `id`. Returns `true`. |
 
 Supabase errors are logged and thrown.
 

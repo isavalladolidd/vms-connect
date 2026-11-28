@@ -9,6 +9,7 @@ import Home from './pages/Home'
 const ServicesPage = lazy(() => import('./pages/ServicesPage'))
 const Login = lazy(() => import('./pages/Login'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
+const AdminPanel = lazy(() => import('./pages/AdminPanel'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function ScrollToTopOrHash() {
@@ -51,6 +52,7 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/servicios" element={<ServicesPage />} />
                 <Route path="/acceso" element={<Login />} />
+                <Route path="/admin" element={<AdminPanel />} />
                 <Route
                   path="/panel"
                   element={

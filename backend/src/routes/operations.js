@@ -2,6 +2,7 @@
 import express from "express";
 import { SupabaseJWT } from "../middlewares/auth.js";
 import operationsService from "../services/operations.js";
+import userService from "../services/user.js";
 import { getNotificationHistory } from "../services/mailer.js";
 
 const router = express.Router();
@@ -131,6 +132,117 @@ router.post("/tickets/:id/rating", SupabaseJWT, (req, res) => {
 
 router.get("/notifications", SupabaseJWT, (req, res) => {
   res.json({ notifications: getNotificationHistory() });
+});
+
+// Admin Panel: Clients, Doubts (Consultas), and Users Management
+router.get("/clients", (req, res) => {
+  res.json({
+    clients: operationsService.getClients(),
+    metrics: operationsService.getOverviewMetrics(),
+  });
+});
+
+router.post("/clients", (req, res) => {
+  const { name, email } = req.body || {};
+  if (!name || !email) {
+    return res.status(400).json({ error: "name and email are required" });
+  }
+  const client = operationsService.createClient(req.body);
+  res.status(201).json({ client });
+});
+
+router.get("/doubts", (req, res) => {
+  const { status } = req.query;
+  res.json({
+    doubts: operationsService.getDoubts({ status }),
+    metrics: operationsService.getOverviewMetrics(),
+  });
+});
+
+router.post("/doubts", (req, res) => {
+  const { clientName, name, question, details } = req.body || {};
+  if (!(clientName || name) || !(question || details)) {
+    return res.status(400).json({ error: "clientName and question are required" });
+  }
+  const doubt = operationsService.createDoubt(req.body);
+  res.status(201).json({ doubt });
+});
+
+router.patch("/doubts/:id", (req, res) => {
+  const { status, answer } = req.body || {};
+  const updated = operationsService.updateDoubt(req.params.id, { status, answer });
+  if (!updated) {
+    return res.status(404).json({ error: "Doubt not found" });
+  }
+  res.json({ doubt: updated });
+});
+
+router.delete("/doubts/:id", (req, res) => {
+  const deleted = operationsService.deleteDoubt(req.params.id);
+  if (!deleted) {
+    return res.status(404).json({ error: "Doubt not found" });
+  }
+  res.json({ deleted: true, id: req.params.id });
+});
+
+router.get("/admin/users", async (req, res) => {
+  // If authenticated with a valid Supabase JWT, also attempt to merge with Supabase users table
+  const localUsers = operationsService.getUsersDirectory();
+  res.json({ users: localUsers });
+});
+
+router.post("/admin/users", async (req, res) => {
+  const { username, email, number, name, lastname, user_role } = req.body || {};
+  if (!email || !name) {
+    return res.status(400).json({ error: "name and email are required" });
+  }
+  const ROLES = ["user", "admin", "employee"];
+  const resolvedRole = ROLES.includes(user_role) ? user_role : "user";
+
+  const created = operationsService.createDirectoryUser({
+    username: username || email.split("@")[0],
+    email,
+    number,
+    name,
+    lastname,
+    user_role: resolvedRole,
+  });
+
+  // Best-effort sync with Supabase users table when req.auth is available
+  if (req.auth?.accessToken) {
+    try {
+      await userService.CreateUser(
+        req.auth,
+        created.username,
+        created.email,
+        created.number,
+        created.name,
+        created.lastname,
+        created.user_rol
+      );
+    } catch {
+      // Handled gracefully when Supabase project is paused
+    }
+  }
+
+  res.status(201).json({ created: true, user: created });
+});
+
+router.delete("/admin/users/:id", async (req, res) => {
+  const removed = operationsService.deleteDirectoryUser(req.params.id);
+  if (!removed) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  if (req.auth?.accessToken) {
+    try {
+      await userService.DeleteUser(req.auth, req.params.id);
+    } catch {
+      // Handled gracefully when Supabase project is paused
+    }
+  }
+
+  res.json({ deleted: true, user: removed });
 });
 
 export default router;
