@@ -32,17 +32,17 @@ function writeStoredSession(session) {
 
 function translateAuthError(status, message, isNetworkError) {
   if (isNetworkError) {
-    return 'No se pudo conectar con el servidor backend local (http://localhost:3000). Verifica que el backend esté corriendo.'
+    return 'No se pudo conectar con el servidor. Verifica tu conexión o intenta más tarde.'
   }
   const lower = String(message || '').toLowerCase()
   if (status === 503 || lower.includes('fetch failed') || lower.includes('unreachable') || lower.includes('enotfound')) {
-    return 'El proyecto de Supabase configurado en backend/.env (SUPABASE_URL) no responde o se encuentra pausado/inactivo (DNS ENOTFOUND). Reactiva el proyecto en el panel de Supabase o actualiza SUPABASE_URL.'
+    return 'El servicio de cuentas no se encuentra disponible en este momento. Por favor intenta más tarde o contáctanos directamente.'
   }
   if (status === 401) {
     return 'Credenciales inválidas. Verifica tu correo electrónico y contraseña.'
   }
   if (status === 403) {
-    return 'Acceso rechazado por llave de cliente inválida (VITE_APP_CLIENT_TOKEN / SUPER_SECRET_KEY).'
+    return 'Acceso no autorizado. Por favor recarga la página e intenta nuevamente.'
   }
   if (status === 400) {
     if (lower.includes('password')) {
@@ -50,9 +50,6 @@ function translateAuthError(status, message, isNetworkError) {
     }
     if (lower.includes('already registered')) {
       return 'Este correo electrónico ya está registrado.'
-    }
-    if (message) {
-      return `No se pudo completar el registro: ${message}`
     }
     return 'Por favor completa todos los campos requeridos con un formato válido.'
   }

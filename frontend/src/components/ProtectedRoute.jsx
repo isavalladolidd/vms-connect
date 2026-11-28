@@ -10,7 +10,7 @@ export default function ProtectedRoute({ children }) {
       <div className="auth-gate" role="status" aria-live="polite">
         <div className="container auth-gate__inner">
           <span className="status-led status-led--pulse" aria-hidden="true" />
-          <p className="mono-label">VERIFICANDO SESIÓN Y CREDENCIALES DE RED…</p>
+          <p className="mono-label">VERIFICANDO SESIÓN…</p>
         </div>
       </div>
     )

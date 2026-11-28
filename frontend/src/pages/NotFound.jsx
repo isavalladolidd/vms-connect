@@ -12,9 +12,9 @@ export default function NotFound() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
         >
-          <p className="mono-label">ERROR HTTP 404 // RUTA NO ENCONTRADA EN TABLA DE ENRUTAMIENTO</p>
+          <p className="mono-label">PÁGINA NO ENCONTRADA</p>
           <h1 className="not-found__code">404</h1>
-          <h2 className="not-found__title">El nodo o página solicitada no existe</h2>
+          <h2 className="not-found__title">La página que buscas no está disponible</h2>
           <p className="not-found__text">
             Verifica la dirección URL o regresa a la página principal de V Microsistemas
             para explorar nuestros servicios de telecomunicaciones, desarrollo web, asesoría

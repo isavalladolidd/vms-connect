@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { useAuth } from '../context/AuthContext'
 import { brand } from '../data/content'
-import { IconLock, IconArrowUpRight } from '../components/Icons'
+import { IconArrowUpRight } from '../components/Icons'
 
 export default function Login() {
   const [mode, setMode] = useState('login') // 'login' | 'signup'
@@ -24,10 +24,10 @@ export default function Login() {
       <section className="auth-page section">
         <div className="container auth-page__grid">
           <div className="auth-panel">
-            <p className="mono-label">SESIÓN ACTIVA // NOC VMS</p>
+            <p className="mono-label">SESIÓN ACTIVA</p>
             <h1 className="auth-panel__title">Ya has iniciado sesión</h1>
             <p className="auth-panel__desc">
-              Tu sesión se encuentra autenticada y sincronizada con el servidor.
+              Tu cuenta se encuentra activa y lista para consultar tus servicios.
             </p>
             <div className="auth-panel__actions">
               <Link to="/panel" className="btn btn--primary">
@@ -91,28 +91,28 @@ export default function Login() {
         >
           <div className="mono-badge">
             <span className="status-led" aria-hidden="true" />
-            <span>AUTENTICACIÓN SUPABASE // VMS-GATEWAY</span>
+            <span>PORTAL DE CLIENTES // V MICROSISTEMAS</span>
           </div>
           <h1 className="auth-brief__title">
-            Portal técnico y gestión de servicios
+            Atención a clientes y seguimiento de servicios
           </h1>
           <p className="auth-brief__lead">
-            Accede a la consola de cliente de <strong>{brand.name}</strong> para consultar
-            el estado de tus enlaces, solicitudes de soporte, bitácoras de mantenimiento
-            y documentación de infraestructura.
+            Accede a tu cuenta de <strong>{brand.name}</strong> para levantar reportes de
+            soporte, consultar el estado de tus enlaces, revisar el mapa de cobertura y
+            dar seguimiento a tus solicitudes.
           </p>
 
           <dl className="spec-list">
             <div className="spec-list__row">
-              <dt>Protocolo</dt>
-              <dd>JWT Bearer + Renovación silenciosa de sesión</dd>
+              <dt>Cobertura</dt>
+              <dd>{brand.region}</dd>
             </div>
             <div className="spec-list__row">
-              <dt>Control de acceso</dt>
-              <dd>Row Level Security (RLS) por cliente</dd>
+              <dt>Horario de atención</dt>
+              <dd>{brand.schedule}</dd>
             </div>
             <div className="spec-list__row">
-              <dt>Mesa de ayuda directa</dt>
+              <dt>Atención directa</dt>
               <dd>
                 <a href={`tel:${brand.phone}`} className="text-link">
                   {brand.phoneLabel}
@@ -135,14 +135,14 @@ export default function Login() {
               style={{ height: '42px', width: 'auto' }}
             />
             <div>
-              <p className="mono-label">TERMINAL DE ACCESO</p>
+              <p className="mono-label">ACCESO A CLIENTES</p>
               <h2 className="auth-panel__title">
                 {mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta de cliente'}
               </h2>
             </div>
           </div>
 
-          <div className="auth-tabs" role="tablist" aria-label="Modo de autenticación">
+          <div className="auth-tabs" role="tablist" aria-label="Modo de acceso">
             <button
               type="button"
               role="tab"
@@ -173,7 +173,7 @@ export default function Login() {
 
           {error && (
             <div className="alert alert--error" role="alert">
-              <strong>Error de autenticación:</strong> {error}
+              <strong>Aviso:</strong> {error}
             </div>
           )}
 
@@ -200,7 +200,7 @@ export default function Login() {
             )}
 
             <div className="form-field">
-              <label htmlFor="auth-email">Correo electrónico corporativo</label>
+              <label htmlFor="auth-email">Correo electrónico</label>
               <input
                 id="auth-email"
                 type="email"
@@ -236,7 +236,7 @@ export default function Login() {
               disabled={submitting}
             >
               {submitting
-                ? 'Autenticando con el servidor…'
+                ? 'Procesando solicitud…'
                 : mode === 'login'
                 ? 'Acceder al portal'
                 : 'Crear cuenta'}
@@ -247,7 +247,7 @@ export default function Login() {
             <p>
               ¿Aún no eres cliente o necesitas una cotización de infraestructura?{' '}
               <Link to="/#contacto" className="text-link">
-                Solicita atención técnica aquí
+                Solicita atención aquí
               </Link>
               .
             </p>

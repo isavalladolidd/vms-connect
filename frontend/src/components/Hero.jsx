@@ -28,11 +28,11 @@ function TelemetrySchematic({ activeIndex, onSelectNode }) {
     <div className="cad-frame" aria-label="Esquema CAD interactivo de arquitectura de red">
       <div className="cad-frame__header">
         <div className="cad-frame__cell">
-          <span className="cad-key">PLANO TÉCNICO</span>
-          <strong className="cad-val">VMS-CAD-2026 // REV 4.2</strong>
+          <span className="cad-key">RED DE OPERACIONES</span>
+          <strong className="cad-val">V MICROSISTEMAS // MÉXICO</strong>
         </div>
         <div className="cad-frame__cell">
-          <span className="cad-key">ESTADO DE ENLACE</span>
+          <span className="cad-key">ESTADO DE RED</span>
           <strong className="cad-val cad-val--live">
             <span className="pulse-dot" /> EN LÍNEA · 99.98%
           </strong>
@@ -253,8 +253,8 @@ export default function Hero() {
         <div className="hero-editorial__grid">
           <div className="hero-editorial__left">
             <div className="editorial-kicker">
-              <span className="editorial-kicker__tag">ÍNDICE 0{i + 1} / 06</span>
-              <span className="editorial-kicker__code">{s.code}</span>
+              <span className="editorial-kicker__tag">ESPECIALIDAD 0{i + 1} / 06</span>
+              <span className="editorial-kicker__code">{s.title}</span>
             </div>
 
             <div className="hero-editorial__stage" aria-live="polite">

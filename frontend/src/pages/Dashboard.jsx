@@ -228,7 +228,7 @@ export default function Dashboard() {
           return exists ? prev : [payload.ticket, ...prev]
         })
         setRealtimeBanner(
-          `[WebSocket] Nuevo ticket ${payload.ticket.code} asignado a ${payload.ticket.assignedTechName}`
+          `Nuevo ticket ${payload.ticket.code} asignado a ${payload.ticket.assignedTechName}`
         )
       }
       if (payload?.notification) {
@@ -242,7 +242,7 @@ export default function Dashboard() {
           prev.map((t) => (t.id === payload.ticket.id ? payload.ticket : t))
         )
         setRealtimeBanner(
-          `[WebSocket] Ticket ${payload.ticket.code} actualizado a estado: ${payload.ticket.status}`
+          `Ticket ${payload.ticket.code} actualizado a estado: ${payload.ticket.status}`
         )
       }
       if (payload?.notification) {
@@ -256,7 +256,7 @@ export default function Dashboard() {
           prev.map((l) => (l.id === payload.link.id ? payload.link : l))
         )
         setRealtimeBanner(
-          `[WebSocket] Enlace ${payload.link.code} cambió a estado: ${payload.link.status}`
+          `Enlace ${payload.link.code} cambió a estado: ${payload.link.status}`
         )
       }
     })
@@ -351,7 +351,7 @@ export default function Dashboard() {
   }
 
   async function handleManualRefresh() {
-    setRefreshStatus('Renovando token…')
+    setRefreshStatus('Renovando sesión…')
     const updated = await refreshSession()
     if (updated) {
       setRefreshStatus('Sesión renovada correctamente.')
@@ -382,32 +382,32 @@ export default function Dashboard() {
                 aria-hidden="true"
               />
               <span>
-                VMS CONNECT NOC // {socketConnected ? 'WEBSOCKET EN TIEMPO REAL ACTIVO' : 'CONECTANDO CANAL'}
+                PORTAL DE SERVICIOS // {socketConnected ? 'ACTUALIZACIÓN EN TIEMPO REAL ACTIVA' : 'CONECTANDO'}
               </span>
             </div>
-            <h1 className="dashboard__title">Centro de Operaciones y Soporte {brand.name}</h1>
+            <h1 className="dashboard__title">Centro de Soporte y Operaciones {brand.name}</h1>
             <p className="dashboard__subtitle">
-              Sesión: <strong>{user?.email}</strong> · Rol RLS:{' '}
+              Cuenta: <strong>{user?.email}</strong> · Perfil:{' '}
               <strong>{loadingProfile ? 'Verificando…' : profile?.user_rol || 'Cliente'}</strong>
             </p>
           </div>
           <div className="dashboard__actions">
             <select
-              aria-label="Cambiar vista operativa por rol"
+              aria-label="Cambiar vista por perfil"
               value={roleView}
               onChange={(e) => setRoleView(e.target.value)}
               className="btn btn--outline btn--sm"
             >
               <option value="cliente">Vista: Cliente (Reportes y Calificación)</option>
-              <option value="tecnico">Vista: Técnico / Operador (Gestión por Zona)</option>
-              <option value="admin">Vista: Administrador (Infraestructura Global)</option>
+              <option value="tecnico">Vista: Técnico (Gestión por Zona)</option>
+              <option value="admin">Vista: Administrador (Infraestructura)</option>
             </select>
             <button
               type="button"
               className="btn btn--outline btn--sm"
               onClick={handleManualRefresh}
             >
-              Renovar JWT
+              Renovar Sesión
             </button>
             <button
               type="button"
@@ -614,7 +614,7 @@ export default function Dashboard() {
                 >
                   {creatingTicket
                     ? 'Registrando y asignando técnico…'
-                    : 'Registrar Ticket (Notifica por WebSocket y Correo)'}
+                    : 'Registrar Ticket de Soporte'}
                 </button>
               </form>
             </div>
@@ -878,9 +878,9 @@ export default function Dashboard() {
           <div className="tech-card">
             <div className="tech-card__header">
               <span className="mono-label">
-                NOTIFICACIONES AUTOMÁTICAS POR CORREO (NODEMAILER)
+                HISTORIAL DE NOTIFICACIONES ENVIADAS POR CORREO
               </span>
-              <span className="tag tag--teal">CICLO DE VIDA DE TICKETS</span>
+              <span className="tag tag--teal">SEGUIMIENTO DE TICKETS</span>
             </div>
             {notifications.length === 0 ? (
               <p className="tech-card__body">
