@@ -1,11 +1,19 @@
 // documentation: docs/backend/app-and-server.md
 import "dotenv/config";
+import http from "node:http";
 import { PORT, CORS_ORIGIN } from "./config/config.js";
 import express from 'express';
+import swaggerUi from "swagger-ui-express";
+import swaggerDocument from "./config/swagger.js";
 import userRouter from "./routes/users.js";
 import authRouter from "./routes/auth.js";
+import operationsRouter from "./routes/operations.js";
+import { initSocketServer } from "./sockets/realtime.js";
 
 const app = express();
+const httpServer = http.createServer(app);
+
+initSocketServer(httpServer, CORS_ORIGIN);
 
 app.use((req, res, next) => {
     const allowedOrigins = CORS_ORIGIN.split(",").map((o) => o.trim());
@@ -21,13 +29,18 @@ app.use((req, res, next) => {
     next();
 });
 
-app.use(express.json());
-app.use("/auth", authRouter)
-app.use(userRouter)
+app.use(express.json({ limit: "6mb" }));
+app.get("/api-docs.json", (req, res) => res.json(swaggerDocument));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.use("/auth", authRouter);
+app.use(userRouter);
+app.use(operationsRouter);
 
-app.listen(PORT, ()=>{
-    console.log(`Running locally on http://localhost:${PORT}`)
+httpServer.listen(PORT, ()=>{
+    console.log(`Running locally on http://localhost:${PORT} (Swagger: http://localhost:${PORT}/api-docs)`)
 })
 
+export { app, httpServer };
 export default app;
+
 
