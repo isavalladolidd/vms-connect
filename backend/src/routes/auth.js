@@ -5,6 +5,11 @@ import { BearerTokenGlobal, SupabaseJWT } from "../middlewares/auth.js";
 
 const router = express.Router()
 
+function isUpstreamNetworkError(error) {
+    const msg = String(error?.message || "").toLowerCase();
+    return msg.includes("fetch failed") || msg.includes("enotfound") || msg.includes("econnrefused");
+}
+
 router.post("/login",BearerTokenGlobal, async (req,res) => {
     const email = req.body?.email;
     const password = req.body?.password;
@@ -15,7 +20,17 @@ router.post("/login",BearerTokenGlobal, async (req,res) => {
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
-    if (error || !data?.session){
+    if (error){
+        if (isUpstreamNetworkError(error)) {
+            return res.status(503).json({
+                error: "Supabase project is unreachable (DNS ENOTFOUND). Check SUPABASE_URL or unpause the project in Supabase Dashboard.",
+                code: "SUPABASE_UNREACHABLE",
+            });
+        }
+        return res.status(401).json({ error: "Invalid credentials" })
+    }
+
+    if (!data?.session){
         return res.status(401).json({ error: "Invalid credentials" })
     }
 
@@ -47,6 +62,12 @@ router.post("/signup", BearerTokenGlobal, async (req, res) => {
     });
 
     if (error || !data?.user) {
+        if (isUpstreamNetworkError(error)) {
+            return res.status(503).json({
+                error: "Supabase project is unreachable (DNS ENOTFOUND). Check SUPABASE_URL or unpause the project in Supabase Dashboard.",
+                code: "SUPABASE_UNREACHABLE",
+            });
+        }
         return res.status(400).json({ error: error?.message || "Could not create account" });
     }
 
