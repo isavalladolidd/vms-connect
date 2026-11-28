@@ -754,7 +754,8 @@ p {
   background: var(--alt);
 }
 
-.cad-step--active {
+.cad-step--active,
+.cad-step--active:hover {
   background: var(--text);
   color: #ffffff;
 }

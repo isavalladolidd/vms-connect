@@ -261,10 +261,10 @@ export default function Hero() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={i}
-                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -14 }}
-                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  initial={shouldReduceMotion ? false : { y: 12 }}
+                  animate={{ y: 0 }}
+                  exit={shouldReduceMotion ? undefined : { y: -8 }}
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <h1 className="hero-editorial__title">
                     {s.title}
