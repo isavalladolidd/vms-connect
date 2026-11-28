@@ -134,15 +134,39 @@ router.get("/notifications", SupabaseJWT, (req, res) => {
   res.json({ notifications: getNotificationHistory() });
 });
 
+async function requireAdminRole(req, res, next) {
+  let role = null;
+  try {
+    const caller = await userService.GetUserByEmail(req.auth, req.user.email);
+    role = caller?.user_rol || null;
+  } catch {
+    // Fallback to local users directory if Supabase table query fails
+  }
+
+  if (!role) {
+    const dirUser = operationsService
+      .getUsersDirectory()
+      .find((u) => u.email.toLowerCase() === req.user.email.toLowerCase());
+    role = dirUser?.user_rol || req.user?.user_metadata?.user_rol || "user";
+  }
+
+  if (role !== "admin") {
+    return res.status(403).json({ error: "Forbidden: Admin role (user_rol = 'admin') required" });
+  }
+
+  req.userRole = role;
+  next();
+}
+
 // Admin Panel: Clients, Doubts (Consultas), and Users Management
-router.get("/clients", (req, res) => {
+router.get("/clients", SupabaseJWT, requireAdminRole, (req, res) => {
   res.json({
     clients: operationsService.getClients(),
     metrics: operationsService.getOverviewMetrics(),
   });
 });
 
-router.post("/clients", (req, res) => {
+router.post("/clients", SupabaseJWT, requireAdminRole, (req, res) => {
   const { name, email } = req.body || {};
   if (!name || !email) {
     return res.status(400).json({ error: "name and email are required" });
@@ -151,7 +175,7 @@ router.post("/clients", (req, res) => {
   res.status(201).json({ client });
 });
 
-router.get("/doubts", (req, res) => {
+router.get("/doubts", SupabaseJWT, requireAdminRole, (req, res) => {
   const { status } = req.query;
   res.json({
     doubts: operationsService.getDoubts({ status }),
@@ -159,6 +183,7 @@ router.get("/doubts", (req, res) => {
   });
 });
 
+// Public endpoint so visitors can submit a doubt/inquiry from the website contact form
 router.post("/doubts", (req, res) => {
   const { clientName, name, question, details } = req.body || {};
   if (!(clientName || name) || !(question || details)) {
@@ -168,7 +193,7 @@ router.post("/doubts", (req, res) => {
   res.status(201).json({ doubt });
 });
 
-router.patch("/doubts/:id", (req, res) => {
+router.patch("/doubts/:id", SupabaseJWT, requireAdminRole, (req, res) => {
   const { status, answer } = req.body || {};
   const updated = operationsService.updateDoubt(req.params.id, { status, answer });
   if (!updated) {
@@ -177,7 +202,7 @@ router.patch("/doubts/:id", (req, res) => {
   res.json({ doubt: updated });
 });
 
-router.delete("/doubts/:id", (req, res) => {
+router.delete("/doubts/:id", SupabaseJWT, requireAdminRole, (req, res) => {
   const deleted = operationsService.deleteDoubt(req.params.id);
   if (!deleted) {
     return res.status(404).json({ error: "Doubt not found" });
@@ -185,13 +210,12 @@ router.delete("/doubts/:id", (req, res) => {
   res.json({ deleted: true, id: req.params.id });
 });
 
-router.get("/admin/users", async (req, res) => {
-  // If authenticated with a valid Supabase JWT, also attempt to merge with Supabase users table
+router.get("/admin/users", SupabaseJWT, requireAdminRole, async (req, res) => {
   const localUsers = operationsService.getUsersDirectory();
   res.json({ users: localUsers });
 });
 
-router.post("/admin/users", async (req, res) => {
+router.post("/admin/users", SupabaseJWT, requireAdminRole, async (req, res) => {
   const { username, email, number, name, lastname, user_role } = req.body || {};
   if (!email || !name) {
     return res.status(400).json({ error: "name and email are required" });
@@ -208,7 +232,6 @@ router.post("/admin/users", async (req, res) => {
     user_role: resolvedRole,
   });
 
-  // Best-effort sync with Supabase users table when req.auth is available
   if (req.auth?.accessToken) {
     try {
       await userService.CreateUser(
@@ -221,14 +244,14 @@ router.post("/admin/users", async (req, res) => {
         created.user_rol
       );
     } catch {
-      // Handled gracefully when Supabase project is paused
+      // Handled gracefully
     }
   }
 
   res.status(201).json({ created: true, user: created });
 });
 
-router.delete("/admin/users/:id", async (req, res) => {
+router.delete("/admin/users/:id", SupabaseJWT, requireAdminRole, async (req, res) => {
   const removed = operationsService.deleteDirectoryUser(req.params.id);
   if (!removed) {
     return res.status(404).json({ error: "User not found" });
@@ -238,7 +261,7 @@ router.delete("/admin/users/:id", async (req, res) => {
     try {
       await userService.DeleteUser(req.auth, req.params.id);
     } catch {
-      // Handled gracefully when Supabase project is paused
+      // Handled gracefully
     }
   }
 

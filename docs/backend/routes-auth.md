@@ -16,7 +16,7 @@ Body: `{ "email": string, "password": string }`
 
 - `400` if email or password is missing.
 - `401 Invalid credentials` if Supabase rejects them.
-- `200`: `{ access_token, refresh_token, expires_at, user: { id, email } }`
+- `200`: `{ access_token, refresh_token, expires_at, user: { id, email, user_rol } }`
 
 ## POST `/auth/signup`
 
@@ -47,7 +47,7 @@ Creates a user-scoped client via `createUserClient(req.auth.accessToken)` and ca
 
 Header: `Authorization: Bearer <access_token>`
 
-`200`: `{ id, email }` of the token's user.
+`200`: `{ id, email, user_rol }` of the token's user (`user_rol` is resolved from the `users` table `user_rol` column: `"admin"`, `"employee"`, or `"user"`).
 
 Login, signup, and refresh use the default `supabase` client; logout uses `createUserClient(accessToken)` so the caller's session is revoked. See [Supabase clients](supabase-clients.md). Middlewares are described in [Middlewares](middlewares.md).
 

@@ -2,8 +2,29 @@
 import express from "express";
 import supabase, { createUserClient } from "../clients/vms_supabase.js";
 import { BearerTokenGlobal, SupabaseJWT } from "../middlewares/auth.js";
+import userService from "../services/user.js";
+import operationsService from "../services/operations.js";
 
 const router = express.Router()
+
+async function resolveUserRole(auth, user) {
+    if (!user?.email) return "user";
+    try {
+        if (auth?.accessToken) {
+            const dbUser = await userService.GetUserByEmail(auth, user.email);
+            if (dbUser?.user_rol) return dbUser.user_rol;
+        }
+    } catch {
+        // Fallback to directory or metadata if RLS/table query fails
+    }
+    const dirUser = operationsService
+        .getUsersDirectory()
+        .find((u) => u.email.toLowerCase() === user.email.toLowerCase());
+    if (dirUser?.user_rol) return dirUser.user_rol;
+    if (user.user_metadata?.user_rol) return user.user_metadata.user_rol;
+    if (user.user_metadata?.role) return user.user_metadata.role;
+    return "user";
+}
 
 function isUpstreamNetworkError(error) {
     const msg = String(error?.message || "").toLowerCase();
@@ -34,11 +55,16 @@ router.post("/login",BearerTokenGlobal, async (req,res) => {
         return res.status(401).json({ error: "Invalid credentials" })
     }
 
+    const user_rol = await resolveUserRole(
+        { user: data.user, accessToken: data.session.access_token },
+        data.user
+    );
+
     res.json({
         access_token: data.session.access_token,
         refresh_token: data.session.refresh_token,
         expires_at: data.session.expires_at,
-        user: { id: data.user.id, email: data.user.email },
+        user: { id: data.user.id, email: data.user.email, user_rol },
     })
 })
 
@@ -112,8 +138,9 @@ router.post("/logout", SupabaseJWT, async (req, res) => {
     res.json({ ok: true });
 })
 
-router.get("/me", SupabaseJWT, (req,res) => {
-    res.json({ id: req.user.id, email: req.user.email })
+router.get("/me", SupabaseJWT, async (req,res) => {
+    const user_rol = await resolveUserRole(req.auth, req.user);
+    res.json({ id: req.user.id, email: req.user.email, user_rol })
 })
 
 export default router

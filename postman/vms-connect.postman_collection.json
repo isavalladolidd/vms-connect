@@ -400,10 +400,12 @@
       "name": "5. Admin Panel (Clients, Doubts & Users)",
       "item": [
         {
-          "name": "GET /clients — List All Clients with Doubts & Tickets",
+          "name": "GET /clients — List All Clients with Doubts & Tickets (Admin Only)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
             "url": {
               "raw": "{{base_url}}/clients",
               "host": ["{{base_url}}"],
@@ -412,11 +414,12 @@
           }
         },
         {
-          "name": "POST /clients — Register New Client",
+          "name": "POST /clients — Register New Client (Admin Only)",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
             ],
             "body": {
               "mode": "raw",
@@ -430,10 +433,12 @@
           }
         },
         {
-          "name": "GET /doubts — List All Client Doubts / Inquiries",
+          "name": "GET /doubts — List All Client Doubts / Inquiries (Admin Only)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
             "url": {
               "raw": "{{base_url}}/doubts",
               "host": ["{{base_url}}"],
@@ -442,7 +447,7 @@
           }
         },
         {
-          "name": "POST /doubts — Create Client Doubt / Inquiry",
+          "name": "POST /doubts — Create Client Doubt / Inquiry (Public Contact Form)",
           "request": {
             "method": "POST",
             "header": [
@@ -460,11 +465,12 @@
           }
         },
         {
-          "name": "PATCH /doubts/:id — Answer Client Doubt",
+          "name": "PATCH /doubts/:id — Answer Client Doubt (Admin Only)",
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
             ],
             "body": {
               "mode": "raw",
@@ -478,10 +484,12 @@
           }
         },
         {
-          "name": "DELETE /doubts/:id — Delete Doubt",
+          "name": "DELETE /doubts/:id — Delete Doubt (Admin Only)",
           "request": {
             "method": "DELETE",
-            "header": [],
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
             "url": {
               "raw": "{{base_url}}/doubts/dbt-2002",
               "host": ["{{base_url}}"],
@@ -490,10 +498,12 @@
           }
         },
         {
-          "name": "GET /admin/users — List All Users",
+          "name": "GET /admin/users — List All Users (Admin Only)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
             "url": {
               "raw": "{{base_url}}/admin/users",
               "host": ["{{base_url}}"],
@@ -502,11 +512,12 @@
           }
         },
         {
-          "name": "POST /admin/users — Create User",
+          "name": "POST /admin/users — Create User with user_rol (Admin Only)",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
             ],
             "body": {
               "mode": "raw",
@@ -520,10 +531,12 @@
           }
         },
         {
-          "name": "DELETE /admin/users/:id — Eliminate User",
+          "name": "DELETE /admin/users/:id — Eliminate User (Admin Only)",
           "request": {
             "method": "DELETE",
-            "header": [],
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
             "url": {
               "raw": "{{base_url}}/admin/users/usr-05",
               "host": ["{{base_url}}"],

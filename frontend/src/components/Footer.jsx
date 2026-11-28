@@ -43,7 +43,6 @@ export default function Footer() {
               </Link>
             ))}
             <Link to="/acceso">Acceso Clientes</Link>
-            <Link to="/admin">Panel de Administración</Link>
             <Link to="/panel">Portal de Soporte</Link>
           </div>
 

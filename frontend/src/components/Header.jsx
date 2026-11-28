@@ -82,12 +82,14 @@ export default function Header() {
         <div className="header__auth">
           {isAuthenticated ? (
             <div className="user-bar">
-              <Link
-                to="/admin"
-                className={`btn btn--sm ${location.pathname === '/admin' ? 'btn--primary' : 'btn--outline'}`}
-              >
-                <span>Panel Admin</span>
-              </Link>
+              {user?.user_rol === 'admin' && (
+                <Link
+                  to="/admin"
+                  className={`btn btn--sm ${location.pathname === '/admin' ? 'btn--primary' : 'btn--outline'}`}
+                >
+                  <span>Panel Admin</span>
+                </Link>
+              )}
               <Link
                 to="/panel"
                 className={`user-bar__chip ${location.pathname === '/panel' ? 'user-bar__chip--active' : ''}`}
@@ -107,13 +109,7 @@ export default function Header() {
               </button>
             </div>
           ) : (
-            <div className="auth-cta-group" style={{ display: 'flex', gap: '8px' }}>
-              <Link
-                to="/admin"
-                className={`btn btn--sm ${location.pathname === '/admin' ? 'btn--primary' : 'btn--outline'}`}
-              >
-                <span>Panel Admin</span>
-              </Link>
+            <div className="auth-cta-group">
               <Link
                 to="/acceso"
                 className={`btn btn--sm ${location.pathname === '/acceso' ? 'btn--primary' : 'btn--outline'}`}

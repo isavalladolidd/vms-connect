@@ -551,14 +551,18 @@ const swaggerDocument = {
     "/clients": {
       get: {
         tags: ["Admin Panel"],
-        summary: "Listar clientes con sus dudas y tickets asociados",
+        summary: "Listar clientes con sus dudas y tickets asociados (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
         responses: {
           200: { description: "Directorio de clientes y métricas" },
+          401: { description: "Token JWT requerido" },
+          403: { description: "Forbidden (requiere user_rol = 'admin')" },
         },
       },
       post: {
         tags: ["Admin Panel"],
-        summary: "Registrar nuevo cliente en el directorio",
+        summary: "Registrar nuevo cliente en el directorio (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
         requestBody: {
           required: true,
           content: {
@@ -586,7 +590,8 @@ const swaggerDocument = {
     "/doubts": {
       get: {
         tags: ["Admin Panel"],
-        summary: "Listar dudas y consultas recibidas de clientes",
+        summary: "Listar dudas y consultas recibidas de clientes (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
         parameters: [
           {
             name: "status",
@@ -632,7 +637,8 @@ const swaggerDocument = {
     "/doubts/{id}": {
       patch: {
         tags: ["Admin Panel"],
-        summary: "Responder o actualizar el estado de una duda de cliente",
+        summary: "Responder o actualizar el estado de una duda de cliente (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" }, example: "dbt-2001" },
         ],
@@ -659,7 +665,8 @@ const swaggerDocument = {
       },
       delete: {
         tags: ["Admin Panel"],
-        summary: "Eliminar una consulta del listado",
+        summary: "Eliminar una consulta del listado (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" }, example: "dbt-2001" },
         ],
@@ -671,14 +678,18 @@ const swaggerDocument = {
     "/admin/users": {
       get: {
         tags: ["Admin Panel"],
-        summary: "Listar todos los usuarios registrados en el sistema",
+        summary: "Listar todos los usuarios registrados en el sistema (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
         responses: {
           200: { description: "Directorio de usuarios" },
+          401: { description: "Token JWT requerido" },
+          403: { description: "Forbidden (requiere user_rol = 'admin')" },
         },
       },
       post: {
         tags: ["Admin Panel"],
-        summary: "Crear un nuevo usuario (cliente, técnico o administrador)",
+        summary: "Crear un nuevo usuario con columna user_rol ('user' | 'employee' | 'admin') (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
         requestBody: {
           required: true,
           content: {
@@ -710,7 +721,8 @@ const swaggerDocument = {
     "/admin/users/{id}": {
       delete: {
         tags: ["Admin Panel"],
-        summary: "Eliminar un usuario por ID o correo",
+        summary: "Eliminar un usuario por ID o correo (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" }, example: "usr-05" },
         ],

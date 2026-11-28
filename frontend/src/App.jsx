@@ -52,7 +52,14 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/servicios" element={<ServicesPage />} />
                 <Route path="/acceso" element={<Login />} />
-                <Route path="/admin" element={<AdminPanel />} />
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute requiredRole="admin">
+                      <AdminPanel />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route
                   path="/panel"
                   element={
