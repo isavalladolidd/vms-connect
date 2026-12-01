@@ -11,7 +11,7 @@ Checks that the token equals the shared secret `SUPER_SECRET_KEY` from the envir
 - `401 Missing Token`: no `Bearer` header.
 - `403 Invalid Token.`: token differs from `SUPER_SECRET_KEY`.
 
-Used on routes that run before any user session exists: `POST /auth/login` and `POST /auth/refresh`.
+Used on routes that run before any user session exists: `POST /auth/login`, `POST /auth/signup`, and `POST /auth/refresh`.
 
 ## `SupabaseJWT`
 

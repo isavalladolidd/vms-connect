@@ -1,0 +1,567 @@
+{
+  "info": {
+    "_postman_id": "5ca72e46-013e-4507-bad4-19eaf7cacfe8",
+    "name": "VMS Connect API — V Microsistemas",
+    "description": "Complete Postman collection to test ALL VMS Connect endpoints: Auth (Signup, Login, Refresh, Me, Logout), Users (RLS), Infrastructure & Geolocation (Zones, Technicians, Microwave Links), Tickets Lifecycle (Create with Zone Auto-Assignment, List, Get Detail, Update Status, Photo Evidence Upload, Service Rating), Email Notifications, and OpenAPI Swagger spec.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth (Supabase + BearerTokenGlobal)",
+      "item": [
+        {
+          "name": "POST /auth/signup — Register Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 or 400', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 400]);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json.access_token) {",
+                  "    pm.environment.set('access_token', json.access_token);",
+                  "}",
+                  "if (json.refresh_token) {",
+                  "    pm.environment.set('refresh_token', json.refresh_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{super_secret_key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\",\n  \"name\": \"Ing. Carlos Mendoza\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/signup",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "signup"]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/login — Sign In & Save Tokens",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login returned 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "if (json.access_token) {",
+                  "    pm.environment.set('access_token', json.access_token);",
+                  "}",
+                  "if (json.refresh_token) {",
+                  "    pm.environment.set('refresh_token', json.refresh_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{super_secret_key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "GET /auth/me — Verify Current User JWT",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/refresh — Silent Token Refresh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.access_token) {",
+                  "    pm.environment.set('access_token', json.access_token);",
+                  "}",
+                  "if (json.refresh_token) {",
+                  "    pm.environment.set('refresh_token', json.refresh_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{super_secret_key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/logout — Revoke Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users (RLS Protected)",
+      "item": [
+        {
+          "name": "GET /users — Query by Email",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users?email={{test_email}}",
+              "host": ["{{base_url}}"],
+              "path": ["users"],
+              "query": [
+                { "key": "email", "value": "{{test_email}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /users — Create User Record (Admin only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"cmendoza\",\n  \"email\": \"cmendoza@vmicrosistemas.mx\",\n  \"number\": \"9545599291\",\n  \"name\": \"Carlos\",\n  \"lastname\": \"Mendoza\",\n  \"user_role\": \"employee\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Infrastructure, Geolocation & Microwave Links",
+      "item": [
+        {
+          "name": "GET /zones — List Coverage Zones & Assigned Technicians",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/zones",
+              "host": ["{{base_url}}"],
+              "path": ["zones"]
+            }
+          }
+        },
+        {
+          "name": "GET /technicians — List Technicians & Open Ticket Load",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/technicians",
+              "host": ["{{base_url}}"],
+              "path": ["technicians"]
+            }
+          }
+        },
+        {
+          "name": "GET /links — List Geolocated Towers & Microwave Links",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/links?zoneId={{zone_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["links"],
+              "query": [
+                { "key": "zoneId", "value": "{{zone_id}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /links/:id/status — Update Link Status & Emit WebSocket",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"OPERATIVO\",\n  \"latencyMs\": 4.8,\n  \"throughputMbps\": 310\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/links/{{link_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["links", "{{link_id}}", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Tickets, Photo Evidence, Ratings & Notifications",
+      "item": [
+        {
+          "name": "GET /tickets — List Tickets & Operational Metrics",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tickets",
+              "host": ["{{base_url}}"],
+              "path": ["tickets"]
+            }
+          }
+        },
+        {
+          "name": "POST /tickets — Create Ticket (Auto-Assign Tech + Email + WebSocket)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.ticket && json.ticket.id) {",
+                  "    pm.environment.set('ticket_id', json.ticket.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Atenuación de señal en enlace microondas Puerto Escondido\",\n  \"description\": \"Se detecta caída de throughput de 480 Mbps a 110 Mbps en la troncal norte.\",\n  \"category\": \"ENLACE_MICROONDAS\",\n  \"priority\": \"ALTA\",\n  \"zoneId\": \"{{zone_id}}\",\n  \"linkId\": \"{{link_id}}\",\n  \"clientName\": \"Alicia Díaz\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tickets",
+              "host": ["{{base_url}}"],
+              "path": ["tickets"]
+            }
+          }
+        },
+        {
+          "name": "GET /tickets/:id — Get Single Ticket & History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tickets/{{ticket_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["tickets", "{{ticket_id}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH /tickets/:id/status — Technician Updates Status (EN PROCESO / RESUELTO)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESUELTO\",\n  \"resolutionNotes\": \"Se reemplazó pigtail N-Macho en torre y se realineó antena con SNR -54 dBm.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tickets/{{ticket_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["tickets", "{{ticket_id}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "POST /tickets/:id/evidence — Upload Photographic Evidence",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caption\": \"Evidencia de conector sellado y alineación en mástil\",\n  \"dataUrl\": \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='180'><rect width='320' height='180' fill='%230b111e'/><text x='20' y='95' fill='%23f59e0b' font-family='monospace'>EVIDENCIA TORRE VMS</text></svg>\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tickets/{{ticket_id}}/evidence",
+              "host": ["{{base_url}}"],
+              "path": ["tickets", "{{ticket_id}}", "evidence"]
+            }
+          }
+        },
+        {
+          "name": "POST /tickets/:id/rating — Client Rates Service (1-5)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"score\": 5,\n  \"comment\": \"Excelente tiempo de respuesta en zona rural y enlace estable.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tickets/{{ticket_id}}/rating",
+              "host": ["{{base_url}}"],
+              "path": ["tickets", "{{ticket_id}}", "rating"]
+            }
+          }
+        },
+        {
+          "name": "GET /notifications — View Sent Email Notification Log",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications",
+              "host": ["{{base_url}}"],
+              "path": ["notifications"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Admin Panel (Clients, Doubts & Users)",
+      "item": [
+        {
+          "name": "GET /clients — List All Clients with Doubts & Tickets (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/clients",
+              "host": ["{{base_url}}"],
+              "path": ["clients"]
+            }
+          }
+        },
+        {
+          "name": "POST /clients — Register New Client (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ing. Carlos Mendoza\",\n  \"company\": \"Grupo Hotelero Costa\",\n  \"email\": \"cmendoza@hotelcosta.mx\",\n  \"phone\": \"+52 954 110 2233\",\n  \"zoneId\": \"zone-costa\",\n  \"servicePlan\": \"Enlace Inalámbrico Empresarial\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients",
+              "host": ["{{base_url}}"],
+              "path": ["clients"]
+            }
+          }
+        },
+        {
+          "name": "GET /doubts — List All Client Doubts / Inquiries (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/doubts",
+              "host": ["{{base_url}}"],
+              "path": ["doubts"]
+            }
+          }
+        },
+        {
+          "name": "POST /doubts — Create Client Doubt / Inquiry (Public Contact Form)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"Ing. Laura Hernández\",\n  \"company\": \"Transportes Oaxaca\",\n  \"email\": \"laura@transportesoax.mx\",\n  \"phone\": \"+52 951 220 3344\",\n  \"serviceId\": \"redes-telecom\",\n  \"serviceTitle\": \"Redes e Infraestructura\",\n  \"question\": \"¿Pueden enlazar dos sucursales a 15 km de distancia en Valles Centrales?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/doubts",
+              "host": ["{{base_url}}"],
+              "path": ["doubts"]
+            }
+          }
+        },
+        {
+          "name": "PATCH /doubts/:id — Answer Client Doubt (Admin Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESPONDIDA\",\n  \"answer\": \"Sí, contamos con línea de vista desde el cerro y equipos de 5.8 GHz.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/doubts/dbt-2001",
+              "host": ["{{base_url}}"],
+              "path": ["doubts", "dbt-2001"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /doubts/:id — Delete Doubt (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/doubts/dbt-2002",
+              "host": ["{{base_url}}"],
+              "path": ["doubts", "dbt-2002"]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/users — List All Users (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/users",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "users"]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/users — Create User with user_rol (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"cmendoza\",\n  \"email\": \"cmendoza@hotelcosta.mx\",\n  \"number\": \"9541102233\",\n  \"name\": \"Carlos\",\n  \"lastname\": \"Mendoza\",\n  \"user_role\": \"user\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/users",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "users"]
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/users/:id — Eliminate User (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/users/usr-05",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "users", "usr-05"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. OpenAPI / Swagger Docs",
+      "item": [
+        {
+          "name": "GET /api-docs.json — OpenAPI 3.0 Specification",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api-docs.json",
+              "host": ["{{base_url}}"],
+              "path": ["api-docs.json"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

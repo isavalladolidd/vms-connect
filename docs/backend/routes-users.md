@@ -22,9 +22,15 @@ Flow:
 
 ## GET `/users`
 
-Query: `email` and/or `user_id`. At least one is required, otherwise `406`.
+Query: `email` and/or `user_id`. If neither is provided, calls `userService.GetAllUsers(req.auth)` to list users visible under the caller's RLS policy.
 
-`200`: `{ user_by_id, user_by_email }` (the one not requested is `undefined`).
+`200`: `{ user_by_id, user_by_email }` (or `{ users }` when listing all).
+
+## DELETE `/users/:id`
+
+Deletes a user row by `id`. Admin only (`caller.user_rol === "admin"`).
+
+`200`: `{ deleted: true, id }`.
 
 ## Security note
 

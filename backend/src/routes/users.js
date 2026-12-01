@@ -36,7 +36,12 @@ router.get("/users", SupabaseJWT, async (req,res) => {
   const user_id = req.query.user_id;
 
   if (!email && !user_id){
-    return res.status(406).json({ error: "email or user_id is required" })
+    try {
+      const users = await userService.GetAllUsers(req.auth);
+      return res.json({ users });
+    } catch {
+      return res.status(406).json({ error: "email or user_id is required" });
+    }
   }
   let userEmail
   let userId
@@ -49,6 +54,21 @@ router.get("/users", SupabaseJWT, async (req,res) => {
   }
 
   res.json({user_by_id:userId, user_by_email:userEmail})
+})
+
+router.delete("/users/:id", SupabaseJWT, async (req, res) => {
+  const userId = req.params.id;
+  if (!userId) {
+    return res.status(400).json({ error: "User ID is required" });
+  }
+
+  const caller = await userService.GetUserByEmail(req.auth, req.user.email);
+  if (caller?.user_rol !== "admin") {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+
+  await userService.DeleteUser(req.auth, userId);
+  res.json({ deleted: true, id: userId });
 })
 
 export default router;

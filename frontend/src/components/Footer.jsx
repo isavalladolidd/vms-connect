@@ -1,30 +1,65 @@
-import { brand, nav } from '../data/content'
+import { Link } from 'react-router-dom'
+import { brand, nav, services } from '../data/content'
+import { IconWhatsApp, IconMail } from './Icons'
 
 export default function Footer() {
   return (
-    <footer id="contacto" className="footer">
+    <footer className="footer">
       <div className="container">
-        <div className="cta">
-          <h2>¿Listo para mejorar tu red?</h2>
-          <p>Cuéntanos tu proyecto y te respondemos pronto.</p>
-          <a className="btn btn--primary" href={`mailto:${brand.email}`}>Escríbenos</a>
+        <div className="footer__top">
+          <div className="footer__brand">
+            <div className="logo logo--footer">
+              <img
+                src="/logo transparency-cut.png"
+                alt={`${brand.name} — ${brand.tagline}`}
+                className="logo__img logo__img--footer"
+                loading="lazy"
+              />
+            </div>
+            <p className="footer__desc">
+              Ingeniería en redes de telecomunicaciones, servidores Linux/BSD, enlaces de
+              microondas, desarrollo web y ciencia de datos con Python en México.
+            </p>
+            <div className="footer__direct">
+              <a
+                href={`https://wa.me/${brand.phone}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer__chip"
+              >
+                <IconWhatsApp /> {brand.phoneLabel}
+              </a>
+              <a href={`mailto:${brand.email}`} className="footer__chip">
+                <IconMail /> {brand.email}
+              </a>
+            </div>
+          </div>
+
+          <div className="footer__col">
+            <h4>Navegación</h4>
+            {nav.map((n) => (
+              <Link key={n.href} to={n.href}>
+                {n.label}
+              </Link>
+            ))}
+            <Link to="/acceso">Acceso Clientes</Link>
+            <Link to="/panel">Portal de Soporte</Link>
+          </div>
+
+          <div className="footer__col">
+            <h4>Servicios y Tarifas</h4>
+            {services.map((s) => (
+              <Link key={s.id} to="/servicios">
+                {s.shortTitle} ({s.priceLabel})
+              </Link>
+            ))}
+          </div>
         </div>
-        <div className="footer__cols">
-          <div>
-            <strong>{brand.name}</strong>
-            <p>{brand.tagline}</p>
-          </div>
-          <div>
-            <h4>Páginas</h4>
-            {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
-          </div>
-          <div>
-            <h4>Contáctanos</h4>
-            <a href={`mailto:${brand.email}`}>{brand.email}</a>
-            <a href={`tel:${brand.phone}`}>{brand.phoneLabel}</a>
-          </div>
+
+        <div className="footer__bottom">
+          <p>© {new Date().getFullYear()} {brand.name}. Todos los derechos reservados.</p>
+          <p className="mono-label">INFRAESTRUCTURA · LINUX/BSD · TELECOM · PYTHON</p>
         </div>
-        <p className="footer__copy">© {new Date().getFullYear()} {brand.name}. Todos los derechos reservados.</p>
       </div>
     </footer>
   )
