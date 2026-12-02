@@ -36,9 +36,12 @@ app.use("/auth", authRouter);
 app.use(userRouter);
 app.use(operationsRouter);
 
-httpServer.listen(PORT, ()=>{
-    console.log(`Running locally on http://localhost:${PORT} (Swagger: http://localhost:${PORT}/api-docs)`)
-})
+// In tests (NODE_ENV=test) the app is imported by Supertest without opening a port
+if (process.env.NODE_ENV !== "test") {
+    httpServer.listen(PORT, ()=>{
+        console.log(`Running locally on http://localhost:${PORT} (Swagger: http://localhost:${PORT}/api-docs)`)
+    })
+}
 
 export { app, httpServer };
 export default app;

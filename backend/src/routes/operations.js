@@ -64,7 +64,10 @@ router.get("/tickets/:id", SupabaseJWT, (req, res) => {
 
 router.post("/tickets", SupabaseJWT, async (req, res) => {
   const { title, description } = req.body || {};
-  if (!title || !description) {
+  // Must be non-empty strings: whitespace-only values used to create empty tickets
+  // and non-string values crashed createTicket (.trim) with a 500.
+  const isFilled = (v) => typeof v === "string" && v.trim().length > 0;
+  if (!isFilled(title) || !isFilled(description)) {
     return res.status(400).json({ error: "title and description are required" });
   }
 

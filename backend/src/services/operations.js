@@ -896,4 +896,5 @@ class OperationsService {
 }
 
 const operationsService = new OperationsService();
+export { OperationsService };
 export default operationsService;
