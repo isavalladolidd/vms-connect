@@ -12,4 +12,7 @@ grant select, insert, update, delete on
   public.clients, public.tickets, public.ticket_history, public.ticket_evidence
 to authenticated;
 
-grant usage, select on all sequences in schema public to authenticated;
+-- Solo las secuencias de nuestras tablas (no las de otras tablas del proyecto)
+grant usage, select on sequence
+  public.clients_id_seq, public.tickets_id_seq, public.ticket_history_id_seq
+to authenticated;
