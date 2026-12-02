@@ -678,7 +678,7 @@ export default function Dashboard() {
                         {t.evidence.map((ev) => (
                           <figure key={ev.id} style={{ margin: 0 }}>
                             <img
-                              src={ev.dataUrl}
+                              src={ev.url}
                               alt={ev.caption}
                               loading="lazy"
                               className="ticket-evidence-thumb"

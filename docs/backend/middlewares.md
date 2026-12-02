@@ -1,6 +1,6 @@
 # Middlewares
 
-Source: `backend/src/middlewares/auth.js`
+Sources: `backend/src/middlewares/auth.js`, `backend/src/middlewares/roles.js`, `backend/src/middlewares/error-handler.js`
 
 There are two middlewares with different purposes. Both expect `Authorization: Bearer <token>`.
 
@@ -33,3 +33,15 @@ On success it sets:
 | --- | --- |
 | Login / refresh (no user yet) | `BearerTokenGlobal` |
 | Anything done as a logged-in user | `SupabaseJWT` |
+
+## `OptionalSupabaseJWT`
+
+For public routes (`GET /zones`, `GET /links`). If a valid token is sent it sets `req.auth` and `req.user` like `SupabaseJWT`; otherwise the request continues as anonymous (no 401).
+
+## `requireRole(...roles)` / `requireAdminRole` (`roles.js`)
+
+Runs after `SupabaseJWT`. Resolves the app role (`users` table, then the admin directory, then auth metadata) and answers `403` if it is not one of the allowed roles.
+
+## `errorHandler` and `notFoundHandler` (`error-handler.js`)
+
+Registered last in `app.js`. Unknown routes return `404`. Typed errors from `src/utils/errors.js` return their status; malformed JSON returns `400`, a body over the limit returns `413`, and any other error is logged and returns `500`. See [architecture](architecture.md).
