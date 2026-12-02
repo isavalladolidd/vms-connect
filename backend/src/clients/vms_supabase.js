@@ -33,5 +33,14 @@ function createUserClient(accessToken){
     })
 }
 
-export { createUserClient }
+// Cliente desechable para signIn/signUp/refresh. supabase-js guarda en memoria la
+// sesión del cliente que inicia sesión; si se usara el cliente base compartido,
+// todas las peticiones anónimas posteriores se harían como el último usuario.
+function createAuthClient(){
+    return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: SERVER_AUTH_OPTIONS,
+    })
+}
+
+export { createUserClient, createAuthClient }
 export default supabase
