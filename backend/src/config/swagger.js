@@ -1,4 +1,8 @@
-// documentation: docs/backend/swagger.md
+// documentation: docs/backend/routes-operations.md
+
+const ID_TICKET = { name: "id", in: "path", required: true, schema: { type: "string" }, example: "VMS-1001", description: "Id numérico o código VMS-####" };
+const ID_LINK = { name: "id", in: "path", required: true, schema: { type: "string" }, example: "link-rmo-02" };
+const ID_CLIENT = { name: "id", in: "path", required: true, schema: { type: "string" }, example: "CL-001", description: "Id numérico o código CL-###" };
 const swaggerDocument = {
   openapi: "3.0.3",
   info: {
@@ -94,6 +98,37 @@ const swaggerDocument = {
             type: "string",
             example: "Fotografía del rack y estado de LEDs",
           },
+        },
+      },
+      LinkRequest: {
+        type: "object",
+        required: ["code", "name", "type", "zoneId", "coordinates"],
+        properties: {
+          code: { type: "string", example: "TORRE-HUATULCO-01", description: "Único. El id se deriva de él (link-torre-huatulco-01)" },
+          name: { type: "string", example: "Torre Huatulco" },
+          type: { type: "string", example: "TORRE_MICROONDAS" },
+          zoneId: { type: "string", example: "zone-costa" },
+          clientId: { type: "string", nullable: true, example: "CL-005" },
+          coordinates: {
+            type: "object",
+            properties: { lat: { type: "number", example: 15.77 }, lng: { type: "number", example: -96.13 } },
+          },
+          status: { type: "string", enum: ["OPERATIVO", "DEGRADADO", "CAIDO", "MANTENIMIENTO"] },
+          frequencyGhz: { type: "string", example: "5.8 GHz PtP" },
+          throughputMbps: { type: "number", example: 300 },
+          latencyMs: { type: "number", example: 4.2 },
+        },
+      },
+      ClientUpdateRequest: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          company: { type: "string" },
+          email: { type: "string" },
+          phone: { type: "string" },
+          zoneId: { type: "string" },
+          servicePlan: { type: "string" },
+          status: { type: "string", enum: ["ACTIVO", "MANTENIMIENTO", "SUSPENDIDO", "INACTIVO"] },
         },
       },
     },
@@ -317,6 +352,51 @@ const swaggerDocument = {
           200: { description: "Enlaces geolocalizados y métricas globales" },
         },
       },
+      post: {
+        tags: ["Infrastructure & Geo"],
+        summary: "Crear enlace/torre (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { $ref: "#/components/schemas/LinkRequest" } } },
+        },
+        responses: {
+          201: { description: "Enlace creado (emite WebSocket link:created)" },
+          400: { description: "Datos inválidos o zona/cliente inexistente" },
+          403: { description: "Requiere user_rol = 'admin'" },
+          409: { description: "El código ya existe" },
+        },
+      },
+    },
+    "/links/{id}": {
+      get: {
+        tags: ["Infrastructure & Geo"],
+        summary: "Detalle de un enlace/torre (público)",
+        parameters: [ID_LINK],
+        responses: { 200: { description: "Enlace" }, 404: { description: "No encontrado" } },
+      },
+      patch: {
+        tags: ["Infrastructure & Geo"],
+        summary: "Editar enlace/torre (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
+        parameters: [ID_LINK],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { $ref: "#/components/schemas/LinkRequest" } } },
+        },
+        responses: {
+          200: { description: "Enlace actualizado" },
+          400: { description: "Datos inválidos" },
+          404: { description: "No encontrado" },
+        },
+      },
+      delete: {
+        tags: ["Infrastructure & Geo"],
+        summary: "Eliminar enlace/torre (Solo user_rol = 'admin'). Sus tickets se conservan sin enlace.",
+        security: [{ SupabaseJWT: [] }],
+        parameters: [ID_LINK],
+        responses: { 200: { description: "Eliminado" }, 404: { description: "No encontrado" } },
+      },
     },
     "/links/{id}/status": {
       patch: {
@@ -408,11 +488,51 @@ const swaggerDocument = {
             in: "path",
             required: true,
             schema: { type: "string" },
-            example: "tkt-1001",
+            example: "VMS-1001",
           },
         ],
         responses: {
-          200: { description: "Detalle del ticket" },
+          200: { description: "Detalle del ticket (evidencias con URL firmada temporal)" },
+          404: { description: "Ticket no encontrado" },
+        },
+      },
+      patch: {
+        tags: ["Tickets & Support"],
+        summary: "Editar título, descripción, categoría, prioridad, zona, enlace o coordenadas",
+        security: [{ SupabaseJWT: [] }],
+        parameters: [ID_TICKET],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  title: { type: "string" },
+                  description: { type: "string" },
+                  category: { type: "string" },
+                  priority: { type: "string", enum: ["BAJA", "MEDIA", "ALTA", "CRITICA"] },
+                  zoneId: { type: "string" },
+                  linkId: { type: "string", nullable: true },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Ticket actualizado y registrado en el historial" },
+          400: { description: "Datos inválidos" },
+          404: { description: "Ticket no encontrado" },
+        },
+      },
+      delete: {
+        tags: ["Tickets & Support"],
+        summary: "Eliminar ticket con su historial y archivos de evidencia (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
+        parameters: [ID_TICKET],
+        responses: {
+          200: { description: "Ticket eliminado" },
+          403: { description: "Requiere user_rol = 'admin'" },
           404: { description: "Ticket no encontrado" },
         },
       },
@@ -429,7 +549,7 @@ const swaggerDocument = {
             in: "path",
             required: true,
             schema: { type: "string" },
-            example: "tkt-1001",
+            example: "VMS-1001",
           },
         ],
         requestBody: {
@@ -460,6 +580,13 @@ const swaggerDocument = {
       },
     },
     "/tickets/{id}/evidence": {
+      get: {
+        tags: ["Tickets & Support"],
+        summary: "Listar evidencias del ticket con URL firmada de Supabase Storage (expira en 1 h)",
+        security: [{ SupabaseJWT: [] }],
+        parameters: [ID_TICKET],
+        responses: { 200: { description: "Evidencias" }, 401: { description: "Requiere sesión" }, 404: { description: "Ticket no encontrado" } },
+      },
       post: {
         tags: ["Tickets & Support"],
         summary: "Adjuntar evidencia fotográfica a un ticket",
@@ -470,7 +597,7 @@ const swaggerDocument = {
             in: "path",
             required: true,
             schema: { type: "string" },
-            example: "tkt-1001",
+            example: "VMS-1001",
           },
         ],
         requestBody: {
@@ -495,8 +622,10 @@ const swaggerDocument = {
           },
         },
         responses: {
-          201: { description: "Evidencia registrada" },
+          201: { description: "Imagen subida a Supabase Storage (bucket privado ticket-evidence) y referencia guardada" },
+          400: { description: "No es una imagen PNG/JPEG/WEBP/GIF en base64" },
           404: { description: "Ticket no encontrado" },
+          413: { description: "La imagen supera 5 MB" },
         },
       },
     },
@@ -511,7 +640,7 @@ const swaggerDocument = {
             in: "path",
             required: true,
             schema: { type: "string" },
-            example: "tkt-1001",
+            example: "VMS-1001",
           },
         ],
         requestBody: {
@@ -584,7 +713,36 @@ const swaggerDocument = {
         },
         responses: {
           201: { description: "Cliente registrado" },
+          400: { description: "Datos inválidos" },
+          409: { description: "El correo ya está registrado" },
         },
+      },
+    },
+    "/clients/{id}": {
+      get: {
+        tags: ["Admin Panel"],
+        summary: "Detalle de un cliente con sus tickets y dudas (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
+        parameters: [ID_CLIENT],
+        responses: { 200: { description: "Cliente" }, 404: { description: "No encontrado" } },
+      },
+      patch: {
+        tags: ["Admin Panel"],
+        summary: "Actualizar cliente (Solo user_rol = 'admin')",
+        security: [{ SupabaseJWT: [] }],
+        parameters: [ID_CLIENT],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { $ref: "#/components/schemas/ClientUpdateRequest" } } },
+        },
+        responses: { 200: { description: "Cliente actualizado" }, 400: { description: "Datos inválidos" }, 404: { description: "No encontrado" } },
+      },
+      delete: {
+        tags: ["Admin Panel"],
+        summary: "Baja del cliente (Solo user_rol = 'admin'). Sus tickets y enlaces se conservan sin cliente.",
+        security: [{ SupabaseJWT: [] }],
+        parameters: [ID_CLIENT],
+        responses: { 200: { description: "Cliente eliminado" }, 404: { description: "No encontrado" } },
       },
     },
     "/doubts": {

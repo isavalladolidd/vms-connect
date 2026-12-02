@@ -1,4 +1,4 @@
-// documentation: docs/backend/services-mailer.md
+// documentation: docs/backend/routes-operations.md
 import nodemailer from "nodemailer";
 
 const notificationHistory = [];
