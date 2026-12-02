@@ -40,6 +40,24 @@ npm run dev
 
 Required variables: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPER_SECRET_KEY`, `PORT`.
 
+Frontend (in another terminal):
+
+```bash
+cd frontend
+npm install
+cp .env.example .env   # VITE_API_URL and VITE_APP_CLIENT_TOKEN (= SUPER_SECRET_KEY)
+npm run dev            # http://localhost:5173
+```
+
+## Tests
+
+```bash
+cd backend
+npm test
+```
+
+Jest + Supertest. `tests/unit` covers the ticket business logic (`OperationsService`) and `tests/integration` covers the `/tickets` endpoints. Supabase Auth is mocked, so the tests need no `.env` and no network.
+
 ## Authentication overview
 
 - **`BearerTokenGlobal`**: shared secret (`SUPER_SECRET_KEY`) for `/auth/login` and `/auth/refresh`.
