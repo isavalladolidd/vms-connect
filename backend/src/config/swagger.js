@@ -17,8 +17,9 @@ const swaggerDocument = {
   },
   servers: [
     {
-      url: "http://localhost:3000",
-      description: "Servidor local de desarrollo",
+      // Relativa: "Try it out" usa el mismo host y puerto desde donde se abrió /api-docs
+      url: "/",
+      description: "Servidor actual",
     },
   ],
   components: {
