@@ -1,4 +1,4 @@
-// documentation: docs/backend/sockets.md
+// documentation: docs/backend/routes-operations.md
 import { Server } from "socket.io";
 import supabase from "../clients/vms_supabase.js";
 

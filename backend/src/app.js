@@ -9,6 +9,7 @@ import userRouter from "./routes/users.js";
 import authRouter from "./routes/auth.js";
 import operationsRouter from "./routes/operations.js";
 import { initSocketServer } from "./sockets/realtime.js";
+import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -29,12 +30,14 @@ app.use((req, res, next) => {
     next();
 });
 
-app.use(express.json({ limit: "6mb" }));
+app.use(express.json({ limit: "8mb" })); // 5 MB image in base64 is ~6.7 MB
 app.get("/api-docs.json", (req, res) => res.json(swaggerDocument));
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use("/auth", authRouter);
 app.use(userRouter);
 app.use(operationsRouter);
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 // In tests (NODE_ENV=test) the app is imported by Supertest without opening a port
 if (process.env.NODE_ENV !== "test") {
