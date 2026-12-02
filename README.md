@@ -45,7 +45,7 @@ supabase link --project-ref <project-ref>
 supabase db push
 ```
 
-Without the CLI, paste both `.sql` files into the Supabase SQL Editor in order. To run everything locally instead, use `supabase start` (Docker) and copy `API_URL` and `PUBLISHABLE_KEY` from `supabase status` into `backend/.env`. Details in [docs/backend/database.md](docs/backend/database.md).
+Without the CLI, paste the three `.sql` files into the Supabase SQL Editor in order. To run everything locally instead, use `supabase start` (Docker) and copy `API_URL` and `PUBLISHABLE_KEY` from `supabase status` into `backend/.env`. Details in [docs/backend/database.md](docs/backend/database.md).
 
 ### 2. Backend
 

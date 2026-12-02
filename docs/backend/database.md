@@ -35,9 +35,9 @@ supabase link --project-ref <project-ref>
 supabase db push
 ```
 
-Or paste both files from `supabase/migrations/` into the Supabase SQL Editor,
-in order. The second file loads the demo data (same data that used to live in
-memory).
+Or paste the three files from `supabase/migrations/` into the Supabase SQL
+Editor, in order: schema, demo data (the same data that used to live in memory)
+and explicit Data API grants.
 
 Local development with Docker:
 
